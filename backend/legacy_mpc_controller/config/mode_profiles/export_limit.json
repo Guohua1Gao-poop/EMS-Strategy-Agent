@@ -1,0 +1,17 @@
+{
+  "profile_id": "export_limit",
+  "display_name": "限制比例消纳 — 政策合规",
+  "description": "德国EEG或本地并网限制，刚性卡死反向送电不超过光伏的70%。",
+  "weights": {
+    "w_pv_curtail": 200,
+    "w_energy": 5,
+    "w_degradation": 3,
+    "w_smooth": 5
+  },
+  "constraints": {
+    "grid_export_limit_pct_of_pv": 70,
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": true,
+    "pv_curtail_allowed": true
+  }
+}

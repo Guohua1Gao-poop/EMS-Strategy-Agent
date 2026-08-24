@@ -1,0 +1,5 @@
+{
+  "metric": "system_job",
+  "query_mode": "list",
+  "limit": 10
+}

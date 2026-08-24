@@ -1,0 +1,7 @@
+{
+  "source": "mysql_main",
+  "database": "emscloud",
+  "table_kind": "all",
+  "page": 1,
+  "page_size": 20
+}

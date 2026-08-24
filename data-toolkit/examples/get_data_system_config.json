@@ -1,0 +1,5 @@
+{
+  "metric": "system_config",
+  "query_mode": "list",
+  "limit": 10
+}

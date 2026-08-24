@@ -1,0 +1,5 @@
+{
+  "metric": "device_info",
+  "query_mode": "list",
+  "limit": 5
+}

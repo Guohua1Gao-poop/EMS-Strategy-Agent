@@ -1,0 +1,19 @@
+{
+  "profile_id": "zero_export",
+  "display_name": "严格零逆流 — 物理安全裕量防线",
+  "description": "强/弱PV，DSO严禁反向送电。刚性拦截逆流，必要时主动限电弃光，保留3%并网逆流裕量。",
+  "weights": {
+    "w_sell": 500,
+    "w_pv_curtail": 0,
+    "w_energy": 5,
+    "w_degradation": 3,
+    "w_smooth": 5
+  },
+  "constraints": {
+    "grid_import_cap_policy": "full_transformer_rating",
+    "grid_export_allowed": false,
+    "allow_charge_from_grid": true,
+    "zero_export_mode": true,
+    "export_safety_margin_pct": 3
+  }
+}

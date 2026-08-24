@@ -1,0 +1,53 @@
+﻿services:
+  agent-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mpc-agent-api
+    env_file:
+      - ./.env
+    environment:
+      AGENT_API_AUTH_ENABLED: "true"
+      AGENT_LLM_OFFLINE: "${AGENT_LLM_OFFLINE:-0}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY}"
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL}"
+      AGENT_GPT_MODEL: "${AGENT_GPT_MODEL:-gpt-5.4-mini}"
+      AGENT_EMS_TOKEN: "${AGENT_EMS_TOKEN}"
+      MPC_CONTROLLER_ROOT: "/app/legacy_mpc_controller"
+      MPC_LEGACY_CONTROLLER_ROOT: "/app/legacy_mpc_controller"
+      MPC_CONTROL_ROOT: "/app/mpc_controller"
+      AGENT_DATA_TOOLKIT_HOME: "/app/data-toolkit"
+      AGENT_DATA_TOOLKIT_CONFIG: "/app/data-toolkit/toolkit_config.json"
+      PYTHONPATH: "/app/Agent:/app/mpc_controller/src:/app/legacy_mpc_controller:/app/data-toolkit"
+    volumes:
+      - ./data/agent-var:/app/Agent/var
+      - ./config/site_configs:/app/Agent/config/site_configs:ro
+      - ./config/tariffs:/app/Agent/forecast_service/config/tariffs:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: mpc-agent-web
+    depends_on:
+      agent-api:
+        condition: service_healthy
+    env_file:
+      - ./.env
+    environment:
+      FRONTEND_API_BASE: "${FRONTEND_API_BASE:-/}"
+      FRONTEND_API_KEY: "${AGENT_API_KEY}"
+      FRONTEND_SITE_ID: "${FRONTEND_SITE_ID:-HFHYZHEMSV3}"
+      FRONTEND_USER_ID: "${FRONTEND_USER_ID:-frontend_user}"
+    command: ["/bin/sh", "/usr/share/nginx/html/start-nginx.sh"]
+    ports:
+      - "${PUBLIC_HTTP_PORT:-18180}:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped

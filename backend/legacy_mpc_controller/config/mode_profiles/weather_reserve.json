@@ -1,0 +1,19 @@
+{
+  "profile_id": "weather_reserve",
+  "display_name": "极端天气防御 — 精密供电保障",
+  "description": "雷暴天气或电网闪跳，强制终止经济套利。电池长期锁死维持绝对保命电量，专注电能质量与备份供电。SoC下限临时拔高至50%。",
+  "weights": {
+    "w_emergency_reserve": 800,
+    "w_energy": 0,
+    "w_degradation": 0,
+    "w_terminal_soc": 20,
+    "w_smooth": 10
+  },
+  "constraints": {
+    "grid_import_cap_policy": "transformer_rating",
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": true,
+    "soc_min_default_pct": 50,
+    "max_discharge_pct": 40
+  }
+}

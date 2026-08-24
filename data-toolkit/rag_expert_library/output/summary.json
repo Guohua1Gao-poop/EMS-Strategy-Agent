@@ -1,0 +1,10 @@
+{
+  "entry_count": 148,
+  "by_type": {
+    "tool_protocol": 8,
+    "error_recovery": 3,
+    "metric_definition": 54,
+    "usage_scenario": 82,
+    "coverage_status": 1
+  }
+}

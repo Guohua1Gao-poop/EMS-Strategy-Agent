@@ -1,0 +1,6 @@
+{
+  "source": "mysql_main",
+  "database": "emscloud",
+  "table": "device_info",
+  "limit": 2
+}

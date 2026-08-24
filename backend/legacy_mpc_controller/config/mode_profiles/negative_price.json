@@ -1,0 +1,19 @@
+{
+  "profile_id": "negative_price",
+  "display_name": "实时负电价强吞 — 极致经济收益",
+  "description": "突发实时负电价(Price<0)，负电价最大功率强行吞电。此时用电不仅不要钱，还能赚取电网倒贴的现金补贴。",
+  "weights": {
+    "w_grid_import_cost": -15,
+    "w_terminal_soc": 10,
+    "w_degradation": 1,
+    "w_energy": 5,
+    "w_smooth": 0
+  },
+  "constraints": {
+    "grid_import_cap_policy": "full_transformer_rating",
+    "grid_export_allowed": false,
+    "allow_charge_from_grid": true,
+    "max_charge_power_policy": "max_pcs",
+    "target_soc_pct": 95
+  }
+}

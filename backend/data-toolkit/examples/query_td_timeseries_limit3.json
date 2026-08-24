@@ -1,0 +1,14 @@
+{
+  "tool": "query_timeseries",
+  "args": {
+    "source": "tdengine_http",
+    "database": "ems_cloud",
+    "table": "ems_client002_0",
+    "time_field": "ts",
+    "start_time": "2026-03-20T00:00:00Z",
+    "end_time": "2026-03-21T00:00:00Z",
+    "columns": ["ts", "grid_total_active_power"],
+    "limit": 3,
+    "order": "ASC"
+  }
+}

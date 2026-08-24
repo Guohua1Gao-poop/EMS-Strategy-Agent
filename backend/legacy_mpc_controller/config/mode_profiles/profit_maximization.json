@@ -1,0 +1,17 @@
+{
+  "profile_id": "profit_maximization",
+  "display_name": "极致经济收益 — 日前分时套利",
+  "description": "咬合24h峰谷价差进行长时域全局优化。放开并网限制，允许充放电和逆流上网。",
+  "weights": {
+    "w_energy": 10,
+    "w_smooth": 1,
+    "w_degradation": 3,
+    "w_terminal_soc": 5,
+    "w_grid_import_cost": 1.0
+  },
+  "constraints": {
+    "grid_import_cap_policy": "full_transformer_rating",
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": true
+  }
+}

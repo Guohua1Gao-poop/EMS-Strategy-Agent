@@ -1,0 +1,7 @@
+{
+  "source": "tdengine_http",
+  "database": "ems_cloud",
+  "table_kind": "all",
+  "page": 1,
+  "page_size": 20
+}

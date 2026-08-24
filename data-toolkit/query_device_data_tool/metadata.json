@@ -1,0 +1,11 @@
+{
+  "name": "query_device_data",
+  "summary": "查询指定设备的最新值或历史时序数据",
+  "description": "面向储能和光伏设备，按数据类型和设备索引查询实时或历史数据。",
+  "entrypoint": "query_device_data_tool.tool:DeviceDataQueryTool",
+  "schema_attr": "QUERY_DEVICE_DATA_SCHEMA",
+  "spec_file": "QUERY_DEVICE_DATA_TOOL_SPEC_CN.md",
+  "method": "invoke",
+  "factory_method": "from_config",
+  "tags": ["timeseries", "device", "realtime", "history"]
+}

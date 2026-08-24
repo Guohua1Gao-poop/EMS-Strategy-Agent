@@ -1,0 +1,20 @@
+{
+  "profile_id": "peak_shaving",
+  "display_name": "变压器容量虚拟扩容 — 削峰防越限",
+  "description": "MPC实时监测变压器过载红线，一旦越限电池快速放电补齐缺口。优先保生产线不跳闸，推迟物理扩容成本。",
+  "weights": {
+    "w_transformer_overload": 500,
+    "w_energy": 3,
+    "w_degradation": 1,
+    "w_terminal_soc": 2,
+    "w_smooth": 0
+  },
+  "constraints": {
+    "grid_import_cap_policy": "transformer_rating",
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": true,
+    "charge_blocked_during_crisis": true,
+    "pre_charge_target_soc_pct": 95,
+    "crisis_min_reserve_soc_pct": 15
+  }
+}

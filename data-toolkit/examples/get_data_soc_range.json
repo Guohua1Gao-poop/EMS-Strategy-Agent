@@ -1,0 +1,8 @@
+{
+  "metric": "soc",
+  "query_mode": "range",
+  "start_time": "2026-03-20T00:00:00Z",
+  "end_time": "2026-03-21T00:00:00Z",
+  "limit": 10,
+  "order": "ASC"
+}

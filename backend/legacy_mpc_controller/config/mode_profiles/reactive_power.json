@@ -1,0 +1,16 @@
+{
+  "profile_id": "reactive_power",
+  "display_name": "本地弱网无功治理 — 辅助服务",
+  "description": "无功负载超标电压不稳，有功静默，PCS动态补偿功率因数。白嫖逆变器剩余价值。",
+  "weights": {
+    "w_reactive_track": 20,
+    "w_energy": 0,
+    "w_smooth": 5,
+    "w_degradation": 1
+  },
+  "constraints": {
+    "grid_import_cap_policy": "full_transformer_rating",
+    "active_power_silent": true,
+    "reactive_power_enabled": true
+  }
+}

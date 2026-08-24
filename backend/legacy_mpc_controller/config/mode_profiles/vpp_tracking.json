@@ -1,0 +1,17 @@
+{
+  "profile_id": "vpp_tracking",
+  "display_name": "VPP 有功调频跟踪 — 辅助服务",
+  "description": "收到外部VPP调度有功指令，高频死贴目标有功曲线，优先执行网侧指令。",
+  "weights": {
+    "w_track_power": 500,
+    "w_energy": 0,
+    "w_degradation": 1,
+    "w_smooth": 3
+  },
+  "constraints": {
+    "grid_import_cap_policy": "full_transformer_rating",
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": true,
+    "priority_mode": "external_tracking"
+  }
+}

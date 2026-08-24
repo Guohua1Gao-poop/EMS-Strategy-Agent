@@ -1,0 +1,21 @@
+{
+  "profile_id": "battery_lifetime",
+  "display_name": "电池长寿命与质保强拦截",
+  "description": "电池当年累计吞吐量接近厂家质保红线。系统自动降级为温和养生：SoC锁定在30%-70%蜜糖区，牺牲小幅电价差换取保修安全。",
+  "weights": {
+    "w_degradation": 30,
+    "w_energy": 2,
+    "w_terminal_soc": 8,
+    "w_smooth": 15,
+    "w_transformer_overload": 0
+  },
+  "constraints": {
+    "grid_import_cap_policy": "full_transformer_rating",
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": true,
+    "soc_min_default_pct": 30,
+    "soc_max_default_pct": 70,
+    "max_discharge_pct": 50,
+    "max_charge_pct": 50
+  }
+}

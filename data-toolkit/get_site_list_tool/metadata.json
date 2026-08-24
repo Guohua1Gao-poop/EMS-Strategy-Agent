@@ -1,0 +1,11 @@
+{
+  "name": "get_site_list",
+  "summary": "获取根站点列表及根站点数量",
+  "description": "一次调用直接返回 device_tree 中根节点对应的站点列表和根站点总数，不支持筛选、分页或搜索。",
+  "entrypoint": "get_site_list_tool.tool:SiteListTool",
+  "schema_attr": "SITE_LIST_SCHEMA",
+  "spec_file": "GET_SITE_LIST_TOOL_SPEC_CN.md",
+  "method": "invoke",
+  "factory_method": "from_config",
+  "tags": ["site", "list", "count", "root"]
+}

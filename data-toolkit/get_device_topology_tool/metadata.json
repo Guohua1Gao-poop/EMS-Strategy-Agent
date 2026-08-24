@@ -1,0 +1,11 @@
+{
+  "name": "get_device_topology",
+  "summary": "获取站点或设备的完整设备拓扑树",
+  "description": "返回设备父子关系、设备类型、角色、排序以及可推断的索引信息。",
+  "entrypoint": "get_device_topology_tool.tool:DeviceTopologyTool",
+  "schema_attr": "DEVICE_TOPOLOGY_SCHEMA",
+  "spec_file": "GET_DEVICE_TOPOLOGY_TOOL_SPEC_CN.md",
+  "method": "invoke",
+  "factory_method": "from_config",
+  "tags": ["topology", "device", "tree", "index"]
+}

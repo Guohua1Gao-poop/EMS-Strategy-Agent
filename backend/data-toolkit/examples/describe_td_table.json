@@ -1,0 +1,5 @@
+{
+  "source": "tdengine_http",
+  "database": "ems_cloud",
+  "table": "ems_client002_0"
+}

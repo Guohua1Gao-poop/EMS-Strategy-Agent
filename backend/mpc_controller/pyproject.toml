@@ -1,0 +1,11 @@
+[project]
+name = "bess-mpc"
+version = "0.1.0"
+description = "Convex MPC controller for battery energy scheduling"
+requires-python = ">=3.11"
+dependencies = [
+    "cvxpy>=1.8.2",
+    "osqp>=1.1.1",
+    "numpy>=2.0.0",
+    "matplotlib>=3.10.8",
+]

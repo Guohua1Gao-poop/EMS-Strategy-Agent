@@ -1,0 +1,17 @@
+{
+  "profile_id": "carbon_avoidance",
+  "display_name": "电网动态碳强度规避 — 企业ESG减碳",
+  "description": "接入第三方碳强度API，电网处于高碳排状态时禁止买电，改由电池干净电能支撑工厂。电网清洁时再充电。",
+  "weights": {
+    "w_carbon_emission": 200,
+    "w_energy": 2,
+    "w_degradation": 5,
+    "w_smooth": 5
+  },
+  "constraints": {
+    "grid_import_cap_policy": "carbon_aware",
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": "only_when_clean",
+    "high_carbon_block_charge": true
+  }
+}

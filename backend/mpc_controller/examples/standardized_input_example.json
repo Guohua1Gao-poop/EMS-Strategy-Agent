@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "source_day": "2026-01-01",
+  "battery": {
+    "nominal_capacity_ah": 200.0,
+    "nominal_voltage_v": 500.0,
+    "soc_min": 0.3,
+    "soc_max": 0.95,
+    "charge_current_max_a": 80.0,
+    "discharge_current_max_a": 80.0,
+    "eta_charge": 0.95,
+    "eta_discharge": 0.95
+  },
+  "weights": {
+    "grid_energy_cost": 20.0,
+    "throughput": 0.0,
+    "smoothness": 0.0,
+    "terminal_soc": 50.0,
+    "slack": 500.0
+  },
+  "pipeline": {
+    "initial_soc": 0.45,
+    "coarse_horizon": 4,
+    "coarse_dt_hours": 6.0,
+    "fine_dt_hours": 1.0,
+    "grid_import_limit_kw": 250.0,
+    "grid_export_limit_kw": 250.0,
+    "coarse_solver": "CLARABEL",
+    "fine_solver": "CLARABEL",
+    "coarse_terminal_soc_target": 0.5,
+    "coarse_terminal_soc_target_step": 4,
+    "coarse_minimum_soc_from_step": null,
+    "coarse_minimum_soc_value": null
+  },
+  "buy_price_15min": [0.2, 0.2, 0.5, 0.5],
+  "sell_price_15min": [0.1, 0.1, 0.2, 0.2],
+  "pv_15min_avg_kw": [0.0, 2.0, 3.0, 0.0],
+  "load_15min_avg_kw": [5.0, 5.0, 4.5, 4.0],
+  "pv_by_block_kw": [[0.0], [2.0], [3.0], [0.0]],
+  "load_by_block_kw": [[5.0], [5.0], [4.5], [4.0]],
+  "metadata": {
+    "source_files": {
+      "price_xlsx_path": "examples/price.xlsx",
+      "pv_load_xlsx_path": "examples/pv_load.xlsx"
+    },
+    "source_sheets": {
+      "price": "Sheet1",
+      "pv_load": "Sheet1"
+    },
+    "units": {
+      "buy_price_15min": "currency_per_kwh",
+      "sell_price_15min": "currency_per_kwh",
+      "pv_15min_avg_kw": "kW",
+      "load_15min_avg_kw": "kW",
+      "pv_by_block_kw": "kW",
+      "load_by_block_kw": "kW"
+    },
+    "alignment": {
+      "coarse_step_count": 4,
+      "coarse_dt_hours": 6.0,
+      "fine_dt_hours_nominal": 1.0,
+      "price_series_alignment": "step index aligned to coarse horizon order",
+      "pv_load_alignment": "fine samples grouped by source_day into coarse blocks in timestamp order"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "site_id": "HFHYZHEMSV3",
+  "source_version": "site_config_file_HFHYZHEMSV3_v1",
+  "source_type": "local_professional_site_config",
+  "is_professional_config": true,
+  "display_name": "XinJiang - Battery + PV",
+  "station_name": "XinJiang - Battery + PV",
+  "site_alias": "WuLuMuQi",
+  "station_location": "WuLuMuQi, XinJiang",
+  "telemetry_entity_id": "hfhyzhemsv3",
+  "pv_tilt_deg": 33,
+  "pv_azimuth_deg": 180,
+  "telemetry_tables": {
+    "soc": "bmu_common_hfhyzhemsv3_0_0_0_0",
+    "ems_power": "ems_hfhyzhemsv3_0",
+    "pv_power": "pv_hfhyzhemsv3_0_0_0_0",
+    "pcs_power": "pcs_hfhyzhemsv3_0_0_0_0",
+    "pcs_status": "pcs_hfhyzhemsv3_0_0_0_0",
+    "grid_power": "gm_hfhyzhemsv3_0_0",
+    "cabinet_status": [
+      "emu_hfhyzhemsv3_0_0_0"
+    ]
+  },
+  "load_power_policy": {
+    "formula": "grid_plus_active_power",
+    "include_pv": false,
+    "active_power_priority": [
+      "cabinet_total_active_power",
+      "pcs_by_grid_mode"
+    ],
+    "grid_mode_fallback": "isolated_nonzero_then_grid_side",
+    "sign": 1
+  },
+  "battery_capacity_kwh": 100.0,
+  "p_ch_max_kw": 50.0,
+  "p_dis_max_kw": 50.0,
+  "pv_capacity_kw": 200.0,
+  "inverter_limit_kw": 200.0,
+  "grid_import_limit_kw": 500.0,
+  "grid_export_limit_kw": 100.0,
+  "default_load_kw": 120.0,
+  "default_price_buy": 0.0715,
+  "default_price_sell": 0.0325,
+  "currency": "EUR",
+  "tariff_provider": "entsoe",
+  "entsoe_bidding_zone_eic": "10Y1001A1001A82H",
+  "retail_markup_per_kwh": 0.01,
+  "grid_fee_per_kwh": 0.02,
+  "sell_discount_ratio": 0.8,
+  "allow_negative_price": true,
+  "negative_price_policy": {
+    "enabled": true,
+    "allow_grid_charging": true,
+    "target_soc_max": 0.9,
+    "target_soc_weight": 0.6,
+    "block_discharge_during_negative_price": true,
+    "allow_grid_resale_arbitrage": false,
+    "export_when_sell_price_negative": false
+  },
+  "soc_min_default": 0.2,
+  "soc_max_default": 1.0,
+  "timezone": "Asia/Shanghai"
+}

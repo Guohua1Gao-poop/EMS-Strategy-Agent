@@ -1,0 +1,17 @@
+{
+  "profile_id": "anti_arbitrage",
+  "display_name": "防套利合规拦截 — 政策合规",
+  "description": "法规禁止低谷市电充当绿电卖。充电源头隔离，充电功率不超过PV。",
+  "weights": {
+    "w_energy": 5,
+    "w_terminal_soc": 6,
+    "w_degradation": 3,
+    "w_smooth": 5
+  },
+  "constraints": {
+    "grid_import_cap_policy": "full_transformer_rating",
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": false,
+    "charge_from_pv_only": true
+  }
+}

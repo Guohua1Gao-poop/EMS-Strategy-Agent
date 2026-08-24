@@ -1,0 +1,19 @@
+{
+  "profile_id": "power_quality",
+  "display_name": "精密线瞬时降噪保障 — 极端微网应急",
+  "description": "雷暴天气或外围电网引起频繁电压闪跳(Sag/Swell)。UPS模式：强制终止所有经济套利，电池长期锁死维持绝对保命电量，专注电能质量与备份供电。SoC下限临时拔高至50%。",
+  "weights": {
+    "w_emergency_reserve": 1000,
+    "w_energy": 0,
+    "w_degradation": 0,
+    "w_smooth": 20
+  },
+  "constraints": {
+    "grid_import_cap_policy": "transformer_rating",
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": true,
+    "soc_min_default_pct": 50,
+    "active_power_silent": true,
+    "prioritize_power_quality": true
+  }
+}

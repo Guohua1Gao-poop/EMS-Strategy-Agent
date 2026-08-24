@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enerlution Strategy Agent</title>
+    <link rel="stylesheet" href="styles.css?v=1783916682" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">Enerlution</div>
+      <div class="top-actions">
+        <button class="language-button" type="button">
+          English
+          <span class="chevron">⌄</span>
+        </button>
+        <button class="theme-button" type="button" aria-label="Theme">☼</button>
+        <button class="role-pill" type="button">Role: <span>Administrator</span></button>
+      </div>
+    </header>
+
+    <main class="page-shell manual-page">
+      <nav class="section-nav" aria-label="Site navigation">
+        <button class="back-button" type="button" aria-label="Back">‹</button>
+        <a href="#">Overview</a>
+        <a class="active" href="#">Optimization strategies</a>
+        <a href="#">Real time inspect</a>
+        <a href="#">Site settings</a>
+      </nav>
+
+      <section class="manual-config" aria-label="Manual strategy configuration">
+        <h1>Manual Strategy Configuration</h1>
+
+        <div class="manual-grid">
+          <div class="manual-left">
+            <section class="config-card optimization-card" aria-labelledby="optimizationModeTitle">
+              <h2 id="optimizationModeTitle">Optimization Mode</h2>
+              <div class="optimization-options" role="radiogroup" aria-label="Optimization mode">
+                <button
+                  class="optimization-option selected"
+                  type="button"
+                  data-primary="Peak shaving"
+                  data-mode-name="Peak Shaving & Valley Filling"
+                  aria-pressed="true"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M4 17h3l2.4-9 3.2 12 2.2-7H20" />
+                    <path d="M7 17h13" />
+                  </svg>
+                  <span>Peak Shaving &<br />Valley Filling</span>
+                </button>
+                <button
+                  class="optimization-option"
+                  type="button"
+                  data-primary="Maximize self-consumption"
+                  data-mode-name="Maximise Self-consumption"
+                  aria-pressed="false"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M12 4v3" />
+                    <path d="M12 17v3" />
+                    <path d="M4 12h3" />
+                    <path d="M17 12h3" />
+                    <path d="M7.8 7.8 9.9 9.9" />
+                    <path d="m14.1 14.1 2.1 2.1" />
+                    <path d="m16.2 7.8-2.1 2.1" />
+                    <path d="m9.9 14.1-2.1 2.1" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <span>Maximise Self-<br />consumption</span>
+                </button>
+                <button
+                  class="optimization-option"
+                  type="button"
+                  data-primary="Debug mode"
+                  data-mode-name="Debug Mode"
+                  aria-pressed="false"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M7 4v16" />
+                    <path d="M17 4v16" />
+                    <path d="M4 9h6" />
+                    <path d="M14 15h6" />
+                    <circle cx="7" cy="9" r="2" />
+                    <circle cx="17" cy="15" r="2" />
+                  </svg>
+                  <span>Debug Mode</span>
+                </button>
+              </div>
+
+              <div class="agent-bridge-fields" aria-hidden="true">
+                <select id="primaryStrategy" tabindex="-1">
+                  <option value="">Select primary strategy</option>
+                  <option value="Maximize self-consumption">Maximize self-consumption</option>
+                  <option value="Peak shaving" selected>Peak shaving</option>
+                  <option value="Debug mode">Debug mode</option>
+                </select>
+                <select id="secondaryFocus" tabindex="-1">
+                  <option value="">Select secondary focus</option>
+                  <option value="Reduce evening peak" selected>Reduce evening peak</option>
+                  <option value="Protect battery health">Protect battery health</option>
+                  <option value="Minimize grid export">Minimize grid export</option>
+                </select>
+                <input id="gridExportCap" type="number" tabindex="-1" />
+                <input id="reserveMinimum" type="number" tabindex="-1" />
+                <input id="maximumDischarge" type="number" tabindex="-1" />
+              </div>
+
+              <section class="global-target-section self-consumption-only" aria-label="Global power control target">
+                <h3>Power control target</h3>
+                <fieldset class="radio-row" aria-label="Global power control target">
+                  <label>
+                    <input checked name="globalPowerTarget" type="radio" value="Peak Shaving Power" />
+                    <span>Peak Shaving Power</span>
+                  </label>
+                  <label>
+                    <input name="globalPowerTarget" type="radio" value="Sell-to-Grid Power" />
+                    <span>Sell-to-Grid Power</span>
+                  </label>
+                </fieldset>
+                <label class="compact-field">
+                  <span class="visually-hidden">Global target power</span>
+                  <div class="input-with-unit compact-input">
+                    <input id="globalTargetPower" type="number" min="0" step="1" value="80" />
+                    <span>kW</span>
+                  </div>
+                </label>
+              </section>
+            </section>
+
+            <section class="config-card rule-card" aria-labelledby="timeSlotRuleTitle">
+              <h2 id="timeSlotRuleTitle">Configure Time Slot Rule</h2>
+
+              <form class="time-slot-form">
+                <section class="rule-section schedule-section">
+                  <h3>Schedule</h3>
+                  <fieldset class="rule-days days-field">
+                    <legend>Days</legend>
+                    <label><input checked type="checkbox" value="mon" /> <span>Mon</span></label>
+                    <label><input type="checkbox" value="tue" /> <span>Tue</span></label>
+                    <label><input type="checkbox" value="wed" /> <span>Wed</span></label>
+                    <label><input type="checkbox" value="thu" /> <span>Thu</span></label>
+                    <label><input type="checkbox" value="fri" /> <span>Fri</span></label>
+                    <label><input type="checkbox" value="sat" /> <span>Sat</span></label>
+                    <label><input type="checkbox" value="sun" /> <span>Sun</span></label>
+                  </fieldset>
+
+                  <label class="time-range-label">
+                    <span>Start Time/End Time</span>
+                    <div class="time-range-control">
+                      <input id="startTime" type="time" step="1" value="09:24:53" />
+                      <span aria-hidden="true">-</span>
+                      <input id="endTime" type="time" step="1" value="18:44:33" />
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="8" />
+                        <path d="M12 8v5l3 2" />
+                      </svg>
+                    </div>
+                  </label>
+                </section>
+
+                <section class="rule-section battery-operation-section">
+                  <h3>Battery Operation</h3>
+                  <fieldset class="radio-row peak-mode-control" aria-label="Battery operation">
+                    <label>
+                      <input checked name="batteryOperation" type="radio" value="charge" />
+                      <span>Charge</span>
+                    </label>
+                    <label>
+                      <input name="batteryOperation" type="radio" value="discharge" />
+                      <span>Discharge</span>
+                    </label>
+                  </fieldset>
+                  <fieldset class="radio-row self-consumption-control" aria-label="Allow grid charging">
+                    <legend>Allow Grid Charging</legend>
+                    <label>
+                      <input checked name="allowGridCharging" type="radio" value="yes" />
+                      <span>Yes</span>
+                    </label>
+                    <label>
+                      <input name="allowGridCharging" type="radio" value="no" />
+                      <span>No</span>
+                    </label>
+                  </fieldset>
+                  <label class="compact-field">
+                    <span>Max Charge / Discharge Power</span>
+                    <div class="input-with-unit compact-input">
+                      <input id="maxPower" type="number" min="0" step="1" value="100" />
+                      <span>kW</span>
+                    </div>
+                  </label>
+                </section>
+
+                <section class="rule-section peak-mode-control">
+                  <h3>Power control target</h3>
+                  <fieldset class="radio-row" aria-label="Power control target">
+                    <label>
+                      <input checked name="powerTarget" type="radio" value="Peak Shaving Power" />
+                      <span>Peak Shaving Power</span>
+                    </label>
+                    <label>
+                      <input name="powerTarget" type="radio" value="Sell-to-Grid Power" />
+                      <span>Sell-to-Grid Power</span>
+                    </label>
+                  </fieldset>
+                  <label class="compact-field">
+                    <span>Target Power</span>
+                    <div class="input-with-unit compact-input">
+                      <input id="gridImportCap" type="number" min="0" step="1" value="80" />
+                      <span>kW</span>
+                    </div>
+                  </label>
+                </section>
+
+                <section class="rule-section soc-section">
+                  <h3>Battery SOC Setting</h3>
+                  <label class="compact-field">
+                    <span>SOC Limit</span>
+                    <div class="input-with-unit compact-input">
+                      <input id="targetTerminalSoc" type="number" min="0" max="100" step="1" value="90" />
+                      <span>%</span>
+                    </div>
+                  </label>
+                  <p id="targetSocRecommendation" class="field-note" hidden></p>
+                </section>
+              </form>
+
+              <div class="time-slot-actions">
+                <button class="slot-reset-button" id="resetTimeSlot" type="button">Reset</button>
+                <button class="slot-save-button" id="saveTimeSlot" type="button">Save</button>
+              </div>
+            </section>
+
+            <section class="config-card debug-card debug-mode-only" aria-labelledby="debugModeConfigTitle">
+              <h2 id="debugModeConfigTitle">Debug Mode Configuration</h2>
+
+              <form class="debug-form" aria-label="Debug mode phase power configuration">
+                <label class="compact-field">
+                  <span>Phase A Power</span>
+                  <div class="input-with-unit compact-input">
+                    <input id="debugPhaseA" type="number" min="0" step="1" value="30" />
+                    <span>kW</span>
+                  </div>
+                </label>
+                <label class="compact-field">
+                  <span>Phase B Power</span>
+                  <div class="input-with-unit compact-input">
+                    <input id="debugPhaseB" type="number" min="0" step="1" value="30" />
+                    <span>kW</span>
+                  </div>
+                </label>
+                <label class="compact-field">
+                  <span>Phase C Power</span>
+                  <div class="input-with-unit compact-input">
+                    <input id="debugPhaseC" type="number" min="0" step="1" value="30" />
+                    <span>kW</span>
+                  </div>
+                </label>
+              </form>
+
+              <div class="debug-actions" aria-label="Debug mode operation">
+                <button class="debug-stop-button" id="debugStop" type="button" aria-pressed="false">Stop</button>
+                <button class="debug-run-button active" id="debugRun" type="button" aria-pressed="true">Run</button>
+              </div>
+            </section>
+          </div>
+
+          <aside class="summary-panel slot-summary-panel" aria-label="Strategy summary">
+            <div class="summary-header">
+              <div>
+                <h2>Strategy Summary <span class="summary-count-wrap">(<span id="summaryCount">3</span>)</span></h2>
+                <p id="summarySubtitle">All time slots in this strategy</p>
+              </div>
+            </div>
+
+            <div class="summary-bridge" aria-hidden="true">
+              <span id="summaryStatus">Draft not saved</span>
+              <span id="summaryPrimary">Peak shaving</span>
+              <span id="summaryImport">80 kW</span>
+              <span id="summaryReserve">90%</span>
+              <span id="summaryTargetSoc">90%</span>
+              <span id="summaryTag">Waiting for configuration</span>
+            </div>
+
+            <div class="time-slot-list" id="slotSummaryList"></div>
+
+            <div class="slot-summary-footer">
+              <button class="add-slot-button" id="addTimeSlot" type="button">Add Time Slot</button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="manual-apply-row">
+          <button class="final-apply-button" id="saveStrategy" type="button">Apply</button>
+        </div>
+      </section>
+    </main>
+
+    <button class="agent-rail" type="button" aria-controls="agentPanel" aria-expanded="false">
+      <span>Strategy Agent</span>
+    </button>
+
+    <div class="agent-scrim" hidden></div>
+
+    <aside class="agent-panel" id="agentPanel" aria-label="Strategy Agent" aria-hidden="true">
+      <div class="agent-resize-handle" role="separator" aria-orientation="vertical" aria-label="Resize Strategy Agent panel" tabindex="0"></div>
+      <header class="agent-header">
+        <div>
+          <p>Strategy Agent</p>
+          <h2>Configure with confirmation</h2>
+        </div>
+        <button class="close-agent" type="button" aria-label="Close Strategy Agent">×</button>
+      </header>
+
+      <div class="agent-scroll">
+      <section class="agent-context">
+        <div>
+          <span>Site</span>
+          <strong id="siteDisplayName">HFHYZHEMSV3</strong>
+        </div>
+        <div>
+          <span>Forecast</span>
+          <strong id="forecastUpdated">Loading...</strong>
+        </div>
+        <div>
+          <span>Authority</span>
+          <strong>Confirm before apply</strong>
+        </div>
+      </section>
+
+      <section class="forecast-card">
+        <div class="card-title">
+          <div>
+            <p>Estimated future trend</p>
+            <h3 id="forecastTitle">Next 24 hours</h3>
+          </div>
+          <div class="chart-card-actions">
+            <div class="scale-toggle" aria-label="Chart scale">
+              <button class="selected" type="button" data-scale-mode="fit-data">Fit data</button>
+              <button type="button" data-scale-mode="show-cap">Show cap</button>
+            </div>
+            <button id="refreshForecast" class="refresh-forecast-button" type="button">Refresh Forecast</button>
+            <button id="expandChart" type="button">Expand</button>
+          </div>
+        </div>
+        <div class="metric-row">
+          <span><strong id="metricPeak">--</strong> peak import</span>
+          <span><strong id="metricCost">--</strong> daily savings</span>
+          <span><strong id="metricRisk">--</strong> risk</span>
+        </div>
+        <div class="quality-alert" id="forecastQualityAlert" role="status" aria-live="polite" hidden>
+          <div class="quality-alert-heading">
+            <span class="quality-alert-mark" aria-hidden="true"></span>
+            <strong id="forecastQualityTitle">Data quality alert</strong>
+          </div>
+          <p id="forecastQualityMessage">--</p>
+        </div>
+        <div class="weather-strip" id="weatherStrip" hidden>
+          <div class="weather-strip-row">
+            <div class="weather-strip-head">
+              <span>Weather</span>
+              <strong id="weatherCondition">--</strong>
+            </div>
+            <div class="weather-strip-metric">
+              <span>Rain</span>
+              <strong id="weatherRain">--</strong>
+            </div>
+            <div class="weather-strip-metric">
+              <span>Cloud</span>
+              <strong id="weatherCloud">--</strong>
+            </div>
+            <div class="weather-strip-metric">
+              <span>PV impact</span>
+              <strong id="weatherPvImpact">--</strong>
+            </div>
+            <div class="weather-strip-metric">
+              <span>Source</span>
+              <strong id="weatherSourceState">--</strong>
+            </div>
+          </div>
+          <p id="weatherAdvice">--</p>
+        </div>
+        <svg id="forecastChart" class="forecast-chart" viewBox="0 0 420 520" role="img" aria-label="Professional forecast analysis chart with price, load, PV, grid, SoC and cost">
+          <text class="chart-empty-label" x="210" y="260" text-anchor="middle">Loading forecast...</text>
+        </svg>
+        <div class="legend chart-legend" id="forecastChartLegend" aria-label="Forecast chart legend" hidden></div>
+      </section>
+
+      <section class="chat-log" aria-live="polite">
+        <article class="agent-message">
+          <p>
+            Tell me your objective. I can prepare a strategy draft, explain the reason, show expected impact,
+            and wait for your confirmation before touching the form.
+          </p>
+        </article>
+      </section>
+
+      <section class="agent-status" id="agentStatus" role="status" hidden></section>
+
+      <section class="intent-card" id="intentCard" hidden>
+        <div class="proposal-title">
+          <p>Intent confirmation</p>
+          <span id="intentStatus">Needs confirmation</span>
+        </div>
+        <div class="intent-summary">
+          <p class="intent-brief" id="intentGoal"></p>
+          <dl id="intentReviewList"></dl>
+        </div>
+        <details class="reason-box parameter-explanation intent-detail-panel" id="intentParameterExplanation">
+          <summary>View interpretation details</summary>
+          <div class="parameter-rationale-list" id="intentParameterRationaleList"></div>
+        </details>
+        <p class="confirm-prompt" id="intentPrompt"></p>
+        <div class="proposal-actions">
+          <button class="ghost-button" id="reviseIntent" type="button">Revise goal</button>
+          <button class="primary-button" id="confirmIntent" type="button">Confirm and calculate</button>
+        </div>
+      </section>
+
+      <section class="proposal-card" id="proposalCard" hidden>
+        <div class="proposal-title">
+          <p>Strategy proposal</p>
+          <span id="proposalStatus">Needs confirmation</span>
+        </div>
+        <div class="proposal-metrics" id="proposalMetrics" hidden></div>
+        <div class="quality-alert" id="proposalQualityAlert" role="alert" aria-live="polite" hidden>
+          <div class="quality-alert-heading">
+            <span class="quality-alert-mark" aria-hidden="true"></span>
+            <strong id="proposalQualityTitle">Data quality alert</strong>
+          </div>
+          <p id="proposalQualityMessage">--</p>
+        </div>
+        <div class="proposal-section">
+          <h4>Recommended configuration</h4>
+          <div class="recommended-config" id="recommendedConfig"></div>
+        </div>
+        <div class="proposal-section">
+          <h4>Changes from current form</h4>
+        <div class="diff-list" id="diffList">
+          <div>
+            <span>Primary strategy</span>
+            <strong>Not selected → Maximize self-consumption</strong>
+          </div>
+          <div>
+            <span>Secondary focus</span>
+            <strong>Not selected → Reduce evening peak</strong>
+          </div>
+          <div>
+            <span>Grid import cap</span>
+            <strong>Empty → 120 kW</strong>
+          </div>
+          <div>
+            <span>Grid export cap</span>
+            <strong>Empty → 40 kW</strong>
+          </div>
+          <div>
+            <span>Reserve minimum</span>
+            <strong>Empty → 20%</strong>
+          </div>
+          <div>
+            <span>Maximum discharge</span>
+            <strong>Empty → 85%</strong>
+          </div>
+          <div>
+            <span>Control window</span>
+            <strong>Empty → 18:00-22:00, Mon-Fri</strong>
+          </div>
+        </div>
+        </div>
+        <div class="reason-box">
+          <h4>Reason</h4>
+          <p id="proposalReason">
+            The forecast shows a higher evening load and limited PV output after 18:00. This draft reserves
+            enough battery energy for peak shaving while keeping grid import below the suggested cap.
+          </p>
+        </div>
+        <details class="reason-box parameter-explanation intent-detail-panel proposal-detail-panel" id="proposalExplanation" hidden>
+          <summary id="proposalExplanationSummary">View parameter rationale</summary>
+          <div class="parameter-rationale-list" id="proposalExplanationList"></div>
+          <ul class="effect-list" id="proposalEffectList"></ul>
+        </details>
+        <details class="reason-box configured-trend-review" id="configuredTrendReview" hidden open>
+          <summary class="configured-trend-header">
+            <div>
+              <h4>Configured trend review</h4>
+              <p id="configuredTrendSummary">Review the configured trend after MPC proposal.</p>
+            </div>
+          </summary>
+          <div class="configured-trend-body">
+            <svg id="configuredTrendChart" class="configured-trend-chart" viewBox="0 0 420 520" role="img" aria-label="Configured forecast analysis chart after proposal">
+              <text class="chart-empty-label" x="210" y="260" text-anchor="middle">Configured trend will appear after proposal.</text>
+            </svg>
+            <div class="configured-trend-legend chart-legend" id="configuredTrendLegend" aria-label="Configured trend chart legend" hidden></div>
+            <div class="configured-insights">
+              <h4>Chart insights</h4>
+              <ul id="configuredTrendInsights"></ul>
+              <ul id="configuredTrendRiskNotes" class="configured-risk-notes" hidden></ul>
+            </div>
+          </div>
+        </details>
+        <div id="strategyHourlyTable" class="strategy-hourly-table"></div>
+        <div class="proposal-actions">
+          <button class="ghost-button" id="recalculate" type="button">Recalculate</button>
+          <button class="primary-button" id="applyProposal" type="button">Apply to form</button>
+        </div>
+      </section>
+
+      <section class="quick-prompts">
+        <button type="button">Lower evening peak</button>
+        <button type="button">Improve self-use</button>
+        <button type="button">Conservative battery plan</button>
+      </section>
+      </div>
+
+      <form class="agent-input">
+        <input type="text" value="Help me configure a peak-shaving strategy for tonight." aria-label="Ask Strategy Agent" />
+        <button class="primary-button" type="submit">Send</button>
+      </form>
+    </aside>
+
+    <div class="chart-modal" hidden>
+      <div class="chart-dialog" role="dialog" aria-modal="true" aria-label="Future trend forecast">
+        <div class="modal-header">
+          <div>
+            <p>Forecast comparison</p>
+            <h2>Before / after strategy draft</h2>
+          </div>
+          <button class="close-modal" type="button" aria-label="Close chart">×</button>
+        </div>
+        <div class="chart-tools">
+          <div class="scale-toggle" aria-label="Large chart scale">
+            <button class="selected" type="button" data-scale-mode="fit-data">Fit data</button>
+            <button type="button" data-scale-mode="show-cap">Show cap</button>
+          </div>
+          <div class="zoom-controls" aria-label="Power axis zoom">
+            <button id="zoomOutChart" type="button" aria-label="Zoom out">-</button>
+            <button id="resetChartZoom" type="button">Reset</button>
+            <button id="zoomInChart" type="button" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div class="chart-tabs" aria-label="Chart sections">
+          <span id="priceUnitLabel">Electricity Price</span>
+          <span>Forecast Inputs</span>
+          <span>Battery Power</span>
+          <span>State of Charge</span>
+          <span>Grid Interaction</span>
+        </div>
+        <svg id="largeChart" class="large-chart" viewBox="0 0 920 760" role="img" aria-label="Large professional forecast analysis chart with price, load, PV, grid, SoC and cost">
+          <text class="chart-empty-label" x="460" y="380" text-anchor="middle">Open a forecast to view trends.</text>
+        </svg>
+        <div class="modal-legend chart-legend" id="largeChartLegend" aria-label="Expanded forecast chart legend" hidden></div>
+      </div>
+    </div>
+
+    <script src="config.js?v=1783916682" onerror="window.AGENT_API_CONFIG = window.AGENT_API_CONFIG || {}"></script>
+    <script src="app.js?v=1783916682"></script>
+    <script>
+      setTimeout(function() {
+        var r = document.querySelector(".agent-rail");
+        if (r) {
+          r.style.pointerEvents = "auto"; r.style.zIndex = "9999";
+          r.onclick = function() {
+            var p = document.getElementById("agentPanel");
+            var s = document.querySelector(".agent-scrim");
+            if (p) { p.classList.add("open"); p.setAttribute("aria-hidden","false"); }
+            if (s) s.hidden = false;
+            r.setAttribute("aria-expanded","true");
+          };
+        }
+      }, 500);
+    </script>
+  </body>
+</html>

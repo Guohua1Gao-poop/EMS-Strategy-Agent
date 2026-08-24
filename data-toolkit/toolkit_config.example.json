@@ -1,0 +1,26 @@
+{
+  "metric_catalog_path": "metric_catalog.json",
+  "defaults": {
+    "preview_limit": 5,
+    "query_limit": 100,
+    "max_limit": 1000
+  },
+  "sources": {
+    "mysql_main": {
+      "type": "mysql",
+      "host": "REPLACE_WITH_MYSQL_HOST",
+      "port": 3306,
+      "user": "REPLACE_WITH_MYSQL_USER",
+      "password": "REPLACE_WITH_MYSQL_PASSWORD",
+      "allowed_databases": ["emscloud"]
+    },
+    "tdengine_http": {
+      "type": "tdengine_http",
+      "base_url": "http://REPLACE_WITH_TDENGINE_HOST:6041/rest/sql",
+      "user": "REPLACE_WITH_TDENGINE_USER",
+      "password": "REPLACE_WITH_TDENGINE_PASSWORD",
+      "allowed_databases": ["ems_cloud"],
+      "timeout_seconds": 20
+    }
+  }
+}

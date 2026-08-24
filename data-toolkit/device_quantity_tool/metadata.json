@@ -1,0 +1,11 @@
+{
+  "name": "get_device_quantity",
+  "summary": "统计站点、设备或指定类型子设备的数量",
+  "description": "用于回答有几个站点、某站点有几个设备、某设备下有几个BMU等问题。",
+  "entrypoint": "device_quantity_tool.tool:DeviceQuantityTool",
+  "schema_attr": "DEVICE_QUANTITY_SCHEMA",
+  "spec_file": "DEVICE_QUANTITY_TOOL_SPEC_CN.md",
+  "method": "invoke",
+  "factory_method": "from_config",
+  "tags": ["count", "site", "device", "topology"]
+}

@@ -1,0 +1,34 @@
+{
+  "site_id": "HFHYZHEMSV3",
+  "timezone": "Asia/Shanghai",
+  "version": "tariff_HFHYZHEMSV3_v1",
+  "currency": "EUR",
+  "periods": [
+    {
+      "days": ["mon", "tue", "wed", "thu", "fri"],
+      "start": "18:00",
+      "end": "22:00",
+      "price_buy": 0.1235,
+      "price_sell": 0.0455
+    },
+    {
+      "days": ["mon", "tue", "wed", "thu", "fri"],
+      "start": "10:00",
+      "end": "17:00",
+      "price_buy": 0.0936,
+      "price_sell": 0.0364
+    },
+    {
+      "days": ["sat", "sun"],
+      "start": "10:00",
+      "end": "22:00",
+      "price_buy": 0.0806,
+      "price_sell": 0.0312
+    }
+  ],
+  "default": {
+    "price_buy": 0.0715,
+    "price_sell": 0.0325
+  },
+  "demand_charge_rate": 1.3
+}

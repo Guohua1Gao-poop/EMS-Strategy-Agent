@@ -1,0 +1,19 @@
+{
+  "profile_id": "self_consumption",
+  "display_name": "绿电优先锁存 — 企业ESG减碳",
+  "description": "白天光伏大发时阻断市电，100%锁存本地绿电。禁止用市电填满电池，优先消纳本地光伏。",
+  "weights": {
+    "w_pv_curtail": 200,
+    "w_terminal_soc_target": 15,
+    "w_energy": 3,
+    "w_degradation": 3,
+    "w_smooth": 5
+  },
+  "constraints": {
+    "grid_import_cap_policy": "full_transformer_rating",
+    "grid_export_allowed": true,
+    "allow_charge_from_grid": false,
+    "prioritize_pv_charging": true,
+    "pv_curtail_allowed": true
+  }
+}

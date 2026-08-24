@@ -1,0 +1,5 @@
+{
+  "metric": "system_post",
+  "query_mode": "list",
+  "limit": 10
+}

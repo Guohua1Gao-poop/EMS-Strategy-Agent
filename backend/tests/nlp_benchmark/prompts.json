@@ -1,0 +1,2007 @@
+{
+  "meta": {
+    "name": "STP-EMS-V1 NLP Benchmark Library",
+    "version": "1.0.0",
+    "description": "200+ prompt test cases for NLP-to-MPC parameter mapping accuracy validation.",
+    "kpi_targets": {
+      "hard_constraint_mapping_accuracy": "100%",
+      "time_window_parsing_accuracy": "100%",
+      "default_parameter_completion_rate": "100%"
+    },
+    "categories": {
+      "basic_mode_profit": "Basic mode detection — profit/cost optimization",
+      "basic_mode_peak_shaving": "Basic mode detection — peak shaving",
+      "basic_mode_lifetime": "Basic mode detection — battery lifetime protection",
+      "basic_mode_balanced": "Basic mode detection — balanced/comprehensive",
+      "basic_mode_self_consumption": "Basic mode detection — self-consumption",
+      "basic_mode_debug": "Basic mode detection — debug/commissioning",
+      "time_window_single": "Time window parsing — single deadline/duration",
+      "time_window_range": "Time window parsing — explicit ranges",
+      "time_window_cross_day": "Time window parsing — cross-day boundaries",
+      "time_window_weekday": "Time window parsing — specific weekdays",
+      "time_window_edge": "Time window parsing — edge cases (midnight, noon, ambiguous)",
+      "soc_constraint_target": "SOC constraint — target/terminal SOC",
+      "soc_constraint_window": "SOC constraint — time-window-specific SOC minima",
+      "soc_constraint_multi": "SOC constraint — multiple overlapping windows",
+      "power_grid_constraint": "Power/grid constraint — import/export caps",
+      "mixed_complex": "Mixed constraints — multiple constraint types combined",
+      "negative_price": "Negative price policy handling",
+      "battery_preference": "Battery preference — conservative/normal/aggressive",
+      "chinese_prompts": "Chinese language prompts",
+      "english_prompts": "English language prompts",
+      "ambiguous_edge": "Ambiguous/edge cases — should trigger clarification"
+    }
+  },
+  "cases": [
+    {
+      "id": "P001",
+      "category": "basic_mode_profit",
+      "prompt": "帮我把电费降到最低",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "objectives_contains": ["cost_optimization"],
+        "status": "needs_user_confirmation",
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P002",
+      "category": "basic_mode_profit",
+      "prompt": "Maximize revenue from battery trading",
+      "language": "en",
+      "expected": {
+        "mode": "profit",
+        "objectives_contains": ["cost_optimization"],
+        "status": "needs_user_confirmation"
+      }
+    },
+    {
+      "id": "P003",
+      "category": "basic_mode_profit",
+      "prompt": "我想省钱，帮我配置策略",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "objectives_contains": ["cost_optimization"]
+      }
+    },
+    {
+      "id": "P004",
+      "category": "basic_mode_profit",
+      "prompt": "run arbitrage during off-peak hours",
+      "language": "en",
+      "expected": {
+        "mode": "profit",
+        "objectives_contains": ["cost_optimization"]
+      }
+    },
+    {
+      "id": "P005",
+      "category": "basic_mode_peak_shaving",
+      "prompt": "帮我削峰，控制需量",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving",
+        "objectives_contains": ["reduce_peak"]
+      }
+    },
+    {
+      "id": "P006",
+      "category": "basic_mode_peak_shaving",
+      "prompt": "Reduce peak demand during evening hours",
+      "language": "en",
+      "expected": {
+        "mode": "peak_shaving",
+        "objectives_contains": ["reduce_peak"],
+        "secondary_focus_contains": "reduce_evening_peak"
+      }
+    },
+    {
+      "id": "P007",
+      "category": "basic_mode_lifetime",
+      "prompt": "优先保护电池寿命，安全第一",
+      "language": "zh",
+      "expected": {
+        "mode": "lifetime",
+        "objectives_contains": ["battery_protection"],
+        "battery_preference": "conservative",
+        "risk_preference": "low"
+      }
+    },
+    {
+      "id": "P008",
+      "category": "basic_mode_lifetime",
+      "prompt": "Maximize battery health and reliability",
+      "language": "en",
+      "expected": {
+        "mode": "lifetime",
+        "objectives_contains": ["battery_protection"]
+      }
+    },
+    {
+      "id": "P009",
+      "category": "basic_mode_balanced",
+      "prompt": "综合平衡收益和电池保护",
+      "language": "zh",
+      "expected": {
+        "mode": "balanced",
+        "objectives_contains_any": ["cost_optimization", "battery_protection"]
+      }
+    },
+    {
+      "id": "P010",
+      "category": "basic_mode_balanced",
+      "prompt": "Balanced optimization between profit and battery life",
+      "language": "en",
+      "expected": {
+        "mode": "balanced"
+      }
+    },
+    {
+      "id": "P011",
+      "category": "basic_mode_self_consumption",
+      "prompt": "白天多用光伏，自发自用",
+      "language": "zh",
+      "expected": {
+        "mode": "balanced",
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P012",
+      "category": "basic_mode_self_consumption",
+      "prompt": "Maximize self-consumption of solar PV",
+      "language": "en",
+      "expected": {
+        "mode": "balanced",
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P013",
+      "category": "basic_mode_debug",
+      "prompt": "进入调试模式，手动测试充放电",
+      "language": "zh",
+      "expected": {
+        "mode": "debug",
+        "objectives_contains": ["manual_debug"],
+        "requires_debug": true
+      }
+    },
+    {
+      "id": "P014",
+      "category": "basic_mode_debug",
+      "prompt": "Enable debug mode for commissioning",
+      "language": "en",
+      "expected": {
+        "mode": "debug",
+        "debug_requested_explicitly": true
+      }
+    },
+    {
+      "id": "P015",
+      "category": "time_window_single",
+      "prompt": "未来6小时的收益最大化策略",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "horizon_source_in": ["duration", "deadline"],
+        "horizon_minutes_max": 400
+      }
+    },
+    {
+      "id": "P016",
+      "category": "time_window_single",
+      "prompt": "Optimize for the next 4 hours",
+      "language": "en",
+      "expected": {
+        "horizon_minutes_max": 300,
+        "horizon_source_in": ["duration", "deadline"]
+      }
+    },
+    {
+      "id": "P017",
+      "category": "time_window_single",
+      "prompt": "到今天18:00前削峰",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving",
+        "horizon_source": "deadline"
+      }
+    },
+    {
+      "id": "P018",
+      "category": "time_window_single",
+      "prompt": "Peak shaving until tomorrow 09:00",
+      "language": "en",
+      "expected": {
+        "mode": "peak_shaving",
+        "horizon_source": "deadline"
+      }
+    },
+    {
+      "id": "P019",
+      "category": "time_window_single",
+      "prompt": "到明天中午12:00之前，最大化收益",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "horizon_source": "deadline"
+      }
+    },
+    {
+      "id": "P020",
+      "category": "time_window_range",
+      "prompt": "在06:00-18:00之间自发自用",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"],
+        "has_control_window": true,
+        "control_window_start": "06:00",
+        "control_window_end": "18:00"
+      }
+    },
+    {
+      "id": "P021",
+      "category": "time_window_range",
+      "prompt": "Run cost optimization from 22:00 to 06:00",
+      "language": "en",
+      "expected": {
+        "mode": "profit",
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P022",
+      "category": "time_window_cross_day",
+      "prompt": "今晚22:00到明早08:00充电套利",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P023",
+      "category": "time_window_cross_day",
+      "prompt": "Charge from 23:00 tonight to 07:00 tomorrow morning",
+      "language": "en",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P024",
+      "category": "time_window_weekday",
+      "prompt": "周一到周五白天峰谷套利，周末只做自发自用",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P025",
+      "category": "time_window_weekday",
+      "prompt": "Peak shaving on weekdays 18:00-22:00",
+      "language": "en",
+      "expected": {
+        "mode": "peak_shaving",
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P026",
+      "category": "time_window_edge",
+      "prompt": "半夜0点到凌晨4点充电",
+      "language": "zh",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P027",
+      "category": "time_window_edge",
+      "prompt": "Charge from midnight to 4am",
+      "language": "en",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P028",
+      "category": "time_window_edge",
+      "prompt": "中午12:00前完成充电",
+      "language": "zh",
+      "expected": {
+        "horizon_source": "deadline"
+      }
+    },
+    {
+      "id": "P029",
+      "category": "time_window_edge",
+      "prompt": "Complete charging by noon tomorrow",
+      "language": "en",
+      "expected": {
+        "horizon_source": "deadline"
+      }
+    },
+    {
+      "id": "P030",
+      "category": "soc_constraint_target",
+      "prompt": "最终SOC保持在80%，最大化收益",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "target_terminal_soc": 0.80,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P031",
+      "category": "soc_constraint_target",
+      "prompt": "Target end SOC at 90% with cost optimization",
+      "language": "en",
+      "expected": {
+        "mode": "profit",
+        "target_terminal_soc": 0.90,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P032",
+      "category": "soc_constraint_target",
+      "prompt": "结束时电量保持50%，备用为主",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 0.50,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P033",
+      "category": "soc_constraint_target",
+      "prompt": "Terminal SOC 35%",
+      "language": "en",
+      "expected": {
+        "target_terminal_soc": 0.35,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P034",
+      "category": "soc_constraint_target",
+      "prompt": "目标SOC 100%",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 1.00,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P035",
+      "category": "soc_constraint_window",
+      "prompt": "平时跑套利，但晚上21:00-24:00 SOC不低于70%",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "has_constraint_soc_window": true
+      }
+    },
+    {
+      "id": "P036",
+      "category": "soc_constraint_window",
+      "prompt": "Arbitrage all day but keep SOC >= 70% from 21:00 to midnight",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P037",
+      "category": "soc_constraint_window",
+      "prompt": "每天12:00-14:00光伏大发时不许向电网倒送电",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["minimize_grid_export"]
+      }
+    },
+    {
+      "id": "P038",
+      "category": "soc_constraint_window",
+      "prompt": "No grid export during PV peak hours 12:00-14:00",
+      "language": "en",
+      "expected": {
+        "objectives_contains": ["minimize_grid_export"]
+      }
+    },
+    {
+      "id": "P039",
+      "category": "soc_constraint_multi",
+      "prompt": "平时跑套利，但周二周三21:00-24:00 SOC≥70%，另外每天12:00-14:00光伏大发时不许向电网倒送电",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "objectives_contains": ["cost_optimization", "minimize_grid_export"]
+      }
+    },
+    {
+      "id": "P040",
+      "category": "soc_constraint_multi",
+      "prompt": "收益最大化，但每天循环次数不超过1.5次，深度放电不超过80%",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "objectives_contains": ["cost_optimization", "battery_protection"]
+      }
+    },
+    {
+      "id": "P041",
+      "category": "power_grid_constraint",
+      "prompt": "设置变压器容量限制100kW，电网购电不能超限",
+      "language": "zh",
+      "expected": {
+        "grid_import_cap_kw": 100.0
+      }
+    },
+    {
+      "id": "P042",
+      "category": "power_grid_constraint",
+      "prompt": "Grid import cap at 100 kW",
+      "language": "en",
+      "expected": {
+        "grid_import_cap_kw": 100.0
+      }
+    },
+    {
+      "id": "P043",
+      "category": "power_grid_constraint",
+      "prompt": "上网功率限制50kW，购电功率不超200kW",
+      "language": "zh",
+      "expected": {
+        "grid_import_cap_kw": 200.0,
+        "grid_export_cap_kw": 50.0
+      }
+    },
+    {
+      "id": "P044",
+      "category": "power_grid_constraint",
+      "prompt": "Export limit 0 kW — zero export to grid",
+      "language": "en",
+      "expected": {
+        "grid_export_cap_kw": 0.0
+      }
+    },
+    {
+      "id": "P045",
+      "category": "negative_price",
+      "prompt": "出现负电价时只充电不放电",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P046",
+      "category": "negative_price",
+      "prompt": "Charge only during negative prices, never discharge",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P047",
+      "category": "negative_price",
+      "prompt": "负电价时段允许从电网充电",
+      "language": "zh",
+      "expected": {
+        "constraints_allow_grid_charging": true
+      }
+    },
+    {
+      "id": "P048",
+      "category": "negative_price",
+      "prompt": "Allow grid charging during negative price periods",
+      "language": "en",
+      "expected": {
+        "constraints_allow_grid_charging": true
+      }
+    },
+    {
+      "id": "P049",
+      "category": "battery_preference",
+      "prompt": "保守策略，优先保底备用",
+      "language": "zh",
+      "expected": {
+        "battery_preference": "conservative",
+        "risk_preference": "low"
+      }
+    },
+    {
+      "id": "P050",
+      "category": "battery_preference",
+      "prompt": "Aggressive trading with maximum throughput",
+      "language": "en",
+      "expected": {
+        "battery_preference": "aggressive",
+        "risk_preference": "high"
+      }
+    },
+    {
+      "id": "P051",
+      "category": "mixed_complex",
+      "prompt": "白天自发自用+晚上削峰，电池寿命优先",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"],
+        "mode_in": ["balanced", "lifetime", "peak_shaving"]
+      }
+    },
+    {
+      "id": "P052",
+      "category": "mixed_complex",
+      "prompt": "Cost optimization with peak shaving during 18:00-22:00, target SOC 80%",
+      "language": "en",
+      "expected": {
+        "target_terminal_soc": 0.80,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P053",
+      "category": "mixed_complex",
+      "prompt": "未来24小时：06:00-18:00自发自用，18:00-22:00削峰，谷时充电，目标SOC 70%",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 0.70,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P054",
+      "category": "ambiguous_edge",
+      "prompt": "优化一下",
+      "language": "zh",
+      "expected": {
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "P055",
+      "category": "ambiguous_edge",
+      "prompt": "optimize",
+      "language": "en",
+      "expected": {
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "P056",
+      "category": "ambiguous_edge",
+      "prompt": "",
+      "language": "zh",
+      "expected": {
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "P057",
+      "category": "ambiguous_edge",
+      "prompt": "help",
+      "language": "en",
+      "expected": {
+        "status": "needs_clarification"
+      }
+    },
+    {
+      "id": "P058",
+      "category": "soc_constraint_target",
+      "prompt": "SOC target 0.8",
+      "language": "en",
+      "expected": {
+        "target_terminal_soc": 0.80,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P059",
+      "category": "soc_constraint_target",
+      "prompt": "目标终止SOC 65%",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 0.65,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P060",
+      "category": "time_window_cross_day",
+      "prompt": "从今晚20:00到明早08:00，低谷充电+削峰",
+      "language": "zh",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P061",
+      "category": "power_grid_constraint",
+      "prompt": "最大放电功率限制50kW",
+      "language": "zh",
+      "expected": {
+        "maximum_discharge_pct": 50.0
+      }
+    },
+    {
+      "id": "P062",
+      "category": "power_grid_constraint",
+      "prompt": "Max discharge limit 50% of rated power",
+      "language": "en",
+      "expected": {
+        "maximum_discharge_pct": 50.0
+      }
+    },
+    {
+      "id": "P063",
+      "category": "basic_mode_profit",
+      "prompt": "帮我做峰谷套利",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "objectives_contains": ["cost_optimization"]
+      }
+    },
+    {
+      "id": "P064",
+      "category": "basic_mode_profit",
+      "prompt": "谷电充电、峰电放电，最大化收益",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "objectives_contains": ["cost_optimization"]
+      }
+    },
+    {
+      "id": "P065",
+      "category": "battery_preference",
+      "prompt": "留20%作为备用",
+      "language": "zh",
+      "expected": {
+        "reserve_minimum_pct": 20.0
+      }
+    },
+    {
+      "id": "P066",
+      "category": "battery_preference",
+      "prompt": "Reserve 20% minimum for backup",
+      "language": "en",
+      "expected": {
+        "reserve_minimum_pct": 20.0
+      }
+    },
+    {
+      "id": "P067",
+      "category": "battery_preference",
+      "prompt": "最低保留30%电量作为备用",
+      "language": "zh",
+      "expected": {
+        "reserve_minimum_pct": 30.0
+      }
+    },
+    {
+      "id": "P068",
+      "category": "battery_preference",
+      "prompt": "低风险配置，安全稳妥",
+      "language": "zh",
+      "expected": {
+        "battery_preference": "conservative",
+        "risk_preference": "low"
+      }
+    },
+    {
+      "id": "P069",
+      "category": "basic_mode_peak_shaving",
+      "prompt": "削峰填谷，降低需量电费",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving",
+        "objectives_contains_any": ["reduce_peak", "valley_filling"]
+      }
+    },
+    {
+      "id": "P070",
+      "category": "soc_constraint_window",
+      "prompt": "确保每天晚上18:00-22:00晚高峰时段SOC至少60%",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P071",
+      "category": "mixed_complex",
+      "prompt": "白天光伏自发自用+余电上网，晚上18-22点削峰，周末只做自发自用",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P072",
+      "category": "basic_mode_self_consumption",
+      "prompt": "提高光伏自发自用率，减少上网",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption", "minimize_grid_export"]
+      }
+    },
+    {
+      "id": "P073",
+      "category": "power_grid_constraint",
+      "prompt": "变压器容量限制200kVA，不允许超容",
+      "language": "zh",
+      "expected": {
+        "grid_import_cap_kw": 200.0
+      }
+    },
+    {
+      "id": "P074",
+      "category": "power_grid_constraint",
+      "prompt": "反送电功率不超过50kW",
+      "language": "zh",
+      "expected": {
+        "grid_export_cap_kw": 50.0
+      }
+    },
+    {
+      "id": "P075",
+      "category": "soc_constraint_target",
+      "prompt": "结束时SOC恢复到50%",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 0.50,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P076",
+      "category": "basic_mode_profit",
+      "prompt": "帮我配置收益最大化的储能策略",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P077",
+      "category": "basic_mode_lifetime",
+      "prompt": "延长电池使用寿命，降低衰减",
+      "language": "zh",
+      "expected": {
+        "mode": "lifetime",
+        "objectives_contains": ["battery_protection"]
+      }
+    },
+    {
+      "id": "P078",
+      "category": "time_window_single",
+      "prompt": "接下来30分钟的策略",
+      "language": "zh",
+      "expected": {
+        "horizon_minutes_max": 60
+      }
+    },
+    {
+      "id": "P079",
+      "category": "time_window_single",
+      "prompt": "Strategy for the next 30 minutes",
+      "language": "en",
+      "expected": {
+        "horizon_minutes_max": 60
+      }
+    },
+    {
+      "id": "P080",
+      "category": "time_window_single",
+      "prompt": "未来2小时的充放电计划",
+      "language": "zh",
+      "expected": {
+        "horizon_minutes_max": 150
+      }
+    },
+    {
+      "id": "P081",
+      "category": "negative_price",
+      "prompt": "出现负电价时不允许放电",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P082",
+      "category": "negative_price",
+      "prompt": "负电价期间禁止从电网充电，怕影响电池",
+      "language": "zh",
+      "expected": {
+        "constraints_forbid_low_price_charging": true
+      }
+    },
+    {
+      "id": "P083",
+      "category": "negative_price",
+      "prompt": "Do not charge during low/negative price periods",
+      "language": "en",
+      "expected": {
+        "constraints_forbid_low_price_charging": true
+      }
+    },
+    {
+      "id": "P084",
+      "category": "mixed_complex",
+      "prompt": "挣钱为主，但晚上9点以后必须保证70%以上的电，另外中午不能反送电",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P085",
+      "category": "mixed_complex",
+      "prompt": "收益最大化，每天循环不超过1.5次，SOC不低于10%，不高于95%",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P086",
+      "category": "time_window_edge",
+      "prompt": "明天凌晨3点到5点之间充满电",
+      "language": "zh",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P087",
+      "category": "time_window_edge",
+      "prompt": "Charge between 3am and 5am tomorrow",
+      "language": "en",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P088",
+      "category": "soc_constraint_target",
+      "prompt": "结束SOC目标：80%",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 0.80,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P089",
+      "category": "soc_constraint_target",
+      "prompt": "目标最终电量90%",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 0.90,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P090",
+      "category": "soc_constraint_target",
+      "prompt": "保持在80%以上",
+      "language": "zh",
+      "expected": {
+        "has_reserve_or_target": true
+      }
+    },
+    {
+      "id": "P091",
+      "category": "basic_mode_profit",
+      "prompt": "Profit maximization with demand charge reduction",
+      "language": "en",
+      "expected": {
+        "mode": "profit",
+        "objectives_contains": ["cost_optimization"]
+      }
+    },
+    {
+      "id": "P092",
+      "category": "basic_mode_peak_shaving",
+      "prompt": "Peak load shaving to avoid demand charges",
+      "language": "en",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P093",
+      "category": "basic_mode_lifetime",
+      "prompt": "Minimize battery degradation and extend lifetime",
+      "language": "en",
+      "expected": {
+        "mode": "lifetime"
+      }
+    },
+    {
+      "id": "P094",
+      "category": "basic_mode_self_consumption",
+      "prompt": "Use as much solar as possible during daytime",
+      "language": "en",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P095",
+      "category": "time_window_range",
+      "prompt": "Between 10:00 and 16:00, maximize self-consumption",
+      "language": "en",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P096",
+      "category": "time_window_single",
+      "prompt": "Next 3 hours: charge during low price, discharge during peak",
+      "language": "en",
+      "expected": {
+        "horizon_minutes_max": 210
+      }
+    },
+    {
+      "id": "P097",
+      "category": "soc_constraint_window",
+      "prompt": "Keep SOC above 50% during evening peak 17:00-21:00",
+      "language": "en",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P098",
+      "category": "power_grid_constraint",
+      "prompt": "Grid connection limited to 150kW import, 80kW export",
+      "language": "en",
+      "expected": {
+        "grid_import_cap_kw": 150.0,
+        "grid_export_cap_kw": 80.0
+      }
+    },
+    {
+      "id": "P099",
+      "category": "mixed_complex",
+      "prompt": "Profit focused but keep 30% reserve, max 1 cycle per day, zero export at noon",
+      "language": "en",
+      "expected": {
+        "mode": "profit",
+        "reserve_minimum_pct": 30.0
+      }
+    },
+    {
+      "id": "P100",
+      "category": "mixed_complex",
+      "prompt": "Balanced mode: cost optimization during off-peak + peak shaving 18:00-22:00 + battery protection",
+      "language": "en",
+      "expected": {
+        "mode": "balanced"
+      }
+    },
+    {
+      "id": "P101",
+      "category": "chinese_prompts",
+      "prompt": "给我配置一个白天用光伏、晚上用电池、尽量不买电的策略",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P102",
+      "category": "chinese_prompts",
+      "prompt": "我想尽量省钱，但也要保证电池不会坏得太快",
+      "language": "zh",
+      "expected": {
+        "objectives_contains_any": ["cost_optimization", "battery_protection"]
+      }
+    },
+    {
+      "id": "P103",
+      "category": "chinese_prompts",
+      "prompt": "电费太贵了，帮我优化一下储能调度",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P104",
+      "category": "chinese_prompts",
+      "prompt": "最近光伏发电比较多，帮我多存点电晚上用",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P105",
+      "category": "chinese_prompts",
+      "prompt": "明天可能有暴雨，光伏发不了多少电，今晚先把电池充满",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc_above": 0.70
+      }
+    },
+    {
+      "id": "P106",
+      "category": "chinese_prompts",
+      "prompt": "帮我设置一个保守的策略，电池别用太狠",
+      "language": "zh",
+      "expected": {
+        "battery_preference": "conservative"
+      }
+    },
+    {
+      "id": "P107",
+      "category": "chinese_prompts",
+      "prompt": "谷时电价便宜就充电，峰时电价贵就放电",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P108",
+      "category": "chinese_prompts",
+      "prompt": "峰值时段17:00-21:00用电池供电，别从电网买",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P109",
+      "category": "chinese_prompts",
+      "prompt": "做好极端天气的备用准备，保留至少40%电量",
+      "language": "zh",
+      "expected": {
+        "reserve_minimum_pct": 40.0
+      }
+    },
+    {
+      "id": "P110",
+      "category": "chinese_prompts",
+      "prompt": "这几天电价波动大，帮我用最激进的方式套利",
+      "language": "zh",
+      "expected": {
+        "mode": "profit",
+        "battery_preference_in": ["aggressive", "normal"]
+      }
+    },
+    {
+      "id": "P111",
+      "category": "english_prompts",
+      "prompt": "Configure the battery to maximize self-consumption during solar hours and shave peak in the evening",
+      "language": "en",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P112",
+      "category": "english_prompts",
+      "prompt": "I want to reduce my electricity bill as much as possible",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P113",
+      "category": "english_prompts",
+      "prompt": "Run the battery gently — I care more about lifetime than profit",
+      "language": "en",
+      "expected": {
+        "mode": "lifetime"
+      }
+    },
+    {
+      "id": "P114",
+      "category": "english_prompts",
+      "prompt": "The transformer can only handle 150kW import, don't exceed that",
+      "language": "en",
+      "expected": {
+        "grid_import_cap_kw": 150.0
+      }
+    },
+    {
+      "id": "P115",
+      "category": "english_prompts",
+      "prompt": "Schedule charging at night when prices are low, discharge during morning peak",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P116",
+      "category": "english_prompts",
+      "prompt": "I need the battery at 90% by 6pm every weekday for evening peak shaving",
+      "language": "en",
+      "expected": {
+        "target_terminal_soc": 0.90,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P117",
+      "category": "english_prompts",
+      "prompt": "There's a storm coming tomorrow, keep the battery full tonight",
+      "language": "en",
+      "expected": {
+        "target_terminal_soc_above": 0.70
+      }
+    },
+    {
+      "id": "P118",
+      "category": "english_prompts",
+      "prompt": "Do not charge from grid when prices are negative — it degrades the battery",
+      "language": "en",
+      "expected": {
+        "constraints_forbid_low_price_charging": true
+      }
+    },
+    {
+      "id": "P119",
+      "category": "english_prompts",
+      "prompt": "Maximize trading profit with 1.5 cycles per day limit",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P120",
+      "category": "english_prompts",
+      "prompt": "Keep the battery between 20% and 90% for longevity",
+      "language": "en",
+      "expected": {
+        "has_constraint_soc_window": true
+      }
+    },
+    {
+      "id": "P121",
+      "category": "time_window_weekday",
+      "prompt": "周一至周五白天峰谷套利，周六日仅做光伏自发自用",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P122",
+      "category": "time_window_weekday",
+      "prompt": "Sunday: charge only from solar, no grid trading",
+      "language": "en",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P123",
+      "category": "time_window_single",
+      "prompt": "未来1.5小时的套利策略",
+      "language": "zh",
+      "expected": {
+        "horizon_minutes_max": 120
+      }
+    },
+    {
+      "id": "P124",
+      "category": "time_window_single",
+      "prompt": "Optimize for the next 90 minutes",
+      "language": "en",
+      "expected": {
+        "horizon_minutes_max": 120
+      }
+    },
+    {
+      "id": "P125",
+      "category": "time_window_single",
+      "prompt": "未来24小时默认策略",
+      "language": "zh",
+      "expected": {
+        "horizon_minutes": 1440
+      }
+    },
+    {
+      "id": "P126",
+      "category": "time_window_single",
+      "prompt": "Next 24 hours default optimization",
+      "language": "en",
+      "expected": {
+        "horizon_minutes": 1440
+      }
+    },
+    {
+      "id": "P127",
+      "category": "soc_constraint_multi",
+      "prompt": "早上8点前充到80%，中午12-14点不许放电，晚上保持50%以上",
+      "language": "zh",
+      "expected": {
+        "has_constraint_soc_window": true
+      }
+    },
+    {
+      "id": "P128",
+      "category": "soc_constraint_multi",
+      "prompt": "Charge to 80% by 8am, no discharge 12-2pm, keep above 50% in evening",
+      "language": "en",
+      "expected": {
+        "has_constraint_soc_window": true
+      }
+    },
+    {
+      "id": "P129",
+      "category": "basic_mode_profit",
+      "prompt": "利益最大化",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P130",
+      "category": "basic_mode_profit",
+      "prompt": "收益最大化配置",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P131",
+      "category": "basic_mode_peak_shaving",
+      "prompt": "帮我控制峰值负荷",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P132",
+      "category": "basic_mode_lifetime",
+      "prompt": "稳定运行，保护电池",
+      "language": "zh",
+      "expected": {
+        "mode": "lifetime"
+      }
+    },
+    {
+      "id": "P133",
+      "category": "basic_mode_balanced",
+      "prompt": "在省钱和保护电池之间找平衡",
+      "language": "zh",
+      "expected": {
+        "mode": "balanced"
+      }
+    },
+    {
+      "id": "P134",
+      "category": "basic_mode_balanced",
+      "prompt": "Find the right balance between savings and battery health",
+      "language": "en",
+      "expected": {
+        "mode": "balanced"
+      }
+    },
+    {
+      "id": "P135",
+      "category": "power_grid_constraint",
+      "prompt": "不要从电网买超过80kW的电",
+      "language": "zh",
+      "expected": {
+        "grid_import_cap_kw": 80.0
+      }
+    },
+    {
+      "id": "P136",
+      "category": "power_grid_constraint",
+      "prompt": "Do not export more than 30kW to the grid",
+      "language": "en",
+      "expected": {
+        "grid_export_cap_kw": 30.0
+      }
+    },
+    {
+      "id": "P137",
+      "category": "battery_preference",
+      "prompt": "可以接受高风险高收益的策略",
+      "language": "zh",
+      "expected": {
+        "battery_preference": "aggressive",
+        "risk_preference": "high"
+      }
+    },
+    {
+      "id": "P138",
+      "category": "battery_preference",
+      "prompt": "Normal risk tolerance, balanced approach",
+      "language": "en",
+      "expected": {
+        "battery_preference": "normal",
+        "risk_preference": "medium"
+      }
+    },
+    {
+      "id": "P139",
+      "category": "time_window_single",
+      "prompt": "未来12小时",
+      "language": "zh",
+      "expected": {
+        "horizon_minutes": 720
+      }
+    },
+    {
+      "id": "P140",
+      "category": "time_window_single",
+      "prompt": "Next 12 hours",
+      "language": "en",
+      "expected": {
+        "horizon_minutes": 720
+      }
+    },
+    {
+      "id": "P141",
+      "category": "soc_constraint_target",
+      "prompt": "最终SoC目标75%",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 0.75,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P142",
+      "category": "soc_constraint_target",
+      "prompt": "End SOC should be 60% for next day reserve",
+      "language": "en",
+      "expected": {
+        "target_terminal_soc": 0.60,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P143",
+      "category": "soc_constraint_window",
+      "prompt": "确保在17:00-22:00之间有足够的电可以放",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P144",
+      "category": "soc_constraint_window",
+      "prompt": "Ensure enough SOC for peak discharge between 5pm and 10pm",
+      "language": "en",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P145",
+      "category": "mixed_complex",
+      "prompt": "最大化收益，但是：1) 下午6点到晚上10点SOC不低于60% 2) 中午不许向电网倒送电 3) 每天最多循环1.5次",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P146",
+      "category": "mixed_complex",
+      "prompt": "Cost optimization with constraints: SOC >= 60% from 18:00-22:00, no export 12:00-14:00, max 1.5 cycles/day",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P147",
+      "category": "ambiguous_edge",
+      "prompt": "帮我看看怎么配置比较好",
+      "language": "zh",
+      "expected": {
+        "status_in": ["needs_user_confirmation", "needs_clarification"]
+      }
+    },
+    {
+      "id": "P148",
+      "category": "ambiguous_edge",
+      "prompt": "What's the best configuration?",
+      "language": "en",
+      "expected": {
+        "status_in": ["needs_user_confirmation", "needs_clarification"]
+      }
+    },
+    {
+      "id": "P149",
+      "category": "negative_price",
+      "prompt": "Negative price policy: charge from grid, block discharge",
+      "language": "en",
+      "expected": {
+        "constraints_allow_grid_charging": true
+      }
+    },
+    {
+      "id": "P150",
+      "category": "negative_price",
+      "prompt": "负电价的时候别放电，可以充电",
+      "language": "zh",
+      "expected": {
+        "constraints_allow_grid_charging": true
+      }
+    },
+    {
+      "id": "P151",
+      "category": "time_window_edge",
+      "prompt": "午间12:00之前",
+      "language": "zh",
+      "expected": {
+        "horizon_source": "deadline"
+      }
+    },
+    {
+      "id": "P152",
+      "category": "time_window_edge",
+      "prompt": "在今晚24点前",
+      "language": "zh",
+      "expected": {
+        "horizon_source": "deadline"
+      }
+    },
+    {
+      "id": "P153",
+      "category": "time_window_edge",
+      "prompt": "Before midnight tonight",
+      "language": "en",
+      "expected": {
+        "horizon_source": "deadline"
+      }
+    },
+    {
+      "id": "P154",
+      "category": "basic_mode_self_consumption",
+      "prompt": "光伏优先自用，余电存电池，不够再从电网买",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P155",
+      "category": "basic_mode_self_consumption",
+      "prompt": "Solar first for self-use, store excess in battery, grid as last resort",
+      "language": "en",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P156",
+      "category": "time_window_cross_day",
+      "prompt": "从今天下午18:00到明天上午09:00的削峰策略",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving",
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P157",
+      "category": "time_window_cross_day",
+      "prompt": "Peak shaving from today 18:00 to tomorrow 09:00",
+      "language": "en",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P158",
+      "category": "power_grid_constraint",
+      "prompt": "上网功率限制为0，完全不允许反送电",
+      "language": "zh",
+      "expected": {
+        "grid_export_cap_kw": 0.0
+      }
+    },
+    {
+      "id": "P159",
+      "category": "power_grid_constraint",
+      "prompt": "Absolutely zero export to grid allowed",
+      "language": "en",
+      "expected": {
+        "grid_export_cap_kw": 0.0
+      }
+    },
+    {
+      "id": "P160",
+      "category": "battery_preference",
+      "prompt": "最大放电深度不超过80%，保护电池",
+      "language": "zh",
+      "expected": {
+        "maximum_discharge_pct": 80.0
+      }
+    },
+    {
+      "id": "P161",
+      "category": "battery_preference",
+      "prompt": "Max depth of discharge 70% to protect the battery",
+      "language": "en",
+      "expected": {
+        "maximum_discharge_pct": 70.0
+      }
+    },
+    {
+      "id": "P162",
+      "category": "soc_constraint_target",
+      "prompt": "SOC aiming for 85% by end of day",
+      "language": "en",
+      "expected": {
+        "target_terminal_soc": 0.85,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P163",
+      "category": "soc_constraint_target",
+      "prompt": "最终充电到95%",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 0.95,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P164",
+      "category": "soc_constraint_target",
+      "prompt": "终止SOC 30%",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc": 0.30,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P165",
+      "category": "basic_mode_debug",
+      "prompt": "debug mode: force charge at 50kW for 1 hour",
+      "language": "en",
+      "expected": {
+        "mode": "debug",
+        "debug_requested_explicitly": true
+      }
+    },
+    {
+      "id": "P166",
+      "category": "basic_mode_debug",
+      "prompt": "调试：手动控制充电50kW，时长1小时",
+      "language": "zh",
+      "expected": {
+        "mode": "debug",
+        "debug_requested_explicitly": true
+      }
+    },
+    {
+      "id": "P167",
+      "category": "time_window_single",
+      "prompt": "未来8小时削峰",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving",
+        "horizon_minutes_max": 510
+      }
+    },
+    {
+      "id": "P168",
+      "category": "time_window_single",
+      "prompt": "Next 8 hours peak shaving",
+      "language": "en",
+      "expected": {
+        "mode": "peak_shaving",
+        "horizon_minutes_max": 510
+      }
+    },
+    {
+      "id": "P169",
+      "category": "time_window_range",
+      "prompt": "从早上8点到下午6点之间做自发自用",
+      "language": "zh",
+      "expected": {
+        "has_control_window": true,
+        "control_window_start": "08:00",
+        "control_window_end": "18:00"
+      }
+    },
+    {
+      "id": "P170",
+      "category": "time_window_range",
+      "prompt": "Self-consumption from 8am to 6pm",
+      "language": "en",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P171",
+      "category": "mixed_complex",
+      "prompt": "早8到晚6自发自用，晚6到晚10削峰，凌晨0-6谷电充电，SOC保持在20-90%之间",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P172",
+      "category": "mixed_complex",
+      "prompt": "8am-6pm self-consumption, 6pm-10pm peak shaving, 0-6am valley charging, SOC 20-90%",
+      "language": "en",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P173",
+      "category": "chinese_prompts",
+      "prompt": "帮我制定一个能兼顾省电费和不伤电池的方案",
+      "language": "zh",
+      "expected": {
+        "mode_in": ["balanced", "profit"]
+      }
+    },
+    {
+      "id": "P174",
+      "category": "chinese_prompts",
+      "prompt": "今天光伏出力很好，白天尽量多用光伏少用电网电",
+      "language": "zh",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P175",
+      "category": "chinese_prompts",
+      "prompt": "马上要下暴雨了，光伏发电会骤降，赶紧提前做好准备",
+      "language": "zh",
+      "expected": {
+        "target_terminal_soc_above": 0.50
+      }
+    },
+    {
+      "id": "P176",
+      "category": "chinese_prompts",
+      "prompt": "我的负荷晚上比较高，白天比较低，帮我配置削峰填谷",
+      "language": "zh",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P177",
+      "category": "chinese_prompts",
+      "prompt": "配置一个综合策略，优先收益但也考虑电池循环次数",
+      "language": "zh",
+      "expected": {
+        "mode_in": ["balanced", "profit"]
+      }
+    },
+    {
+      "id": "P178",
+      "category": "chinese_prompts",
+      "prompt": "现在是分时电价的高峰期，先放电",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P179",
+      "category": "chinese_prompts",
+      "prompt": "夜间电价便宜，多充电；白天电价贵，用电池供电",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P180",
+      "category": "chinese_prompts",
+      "prompt": "帮我设置：收益为主，兼顾电池寿命，晚上保底40%",
+      "language": "zh",
+      "expected": {
+        "mode_in": ["profit", "balanced"]
+      }
+    },
+    {
+      "id": "P181",
+      "category": "english_prompts",
+      "prompt": "My load peaks in the evening — shift it to off-peak hours",
+      "language": "en",
+      "expected": {
+        "mode": "peak_shaving"
+      }
+    },
+    {
+      "id": "P182",
+      "category": "english_prompts",
+      "prompt": "We have time-of-use pricing: charge at night, discharge during peak",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P183",
+      "category": "english_prompts",
+      "prompt": "PV forecast shows 80kW peak today — maximize self-consumption",
+      "language": "en",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P184",
+      "category": "english_prompts",
+      "prompt": "Need 50% reserve minimum for emergency backup at all times",
+      "language": "en",
+      "expected": {
+        "reserve_minimum_pct": 50.0
+      }
+    },
+    {
+      "id": "P185",
+      "category": "english_prompts",
+      "prompt": "Minimize grid dependency — use battery and solar as much as possible",
+      "language": "en",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P186",
+      "category": "english_prompts",
+      "prompt": "Today is a weekend — just do self-consumption, no trading",
+      "language": "en",
+      "expected": {
+        "objectives_contains": ["maximize_self_consumption"]
+      }
+    },
+    {
+      "id": "P187",
+      "category": "english_prompts",
+      "prompt": "Weekday trading strategy with weekend battery rest",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P188",
+      "category": "english_prompts",
+      "prompt": "The spot price is spiking — discharge now to capture high revenue",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P189",
+      "category": "english_prompts",
+      "prompt": "Cloudy day forecast — PV will be 70% lower than normal, adjust accordingly",
+      "language": "en",
+      "expected": {
+        "has_any_mode": true
+      }
+    },
+    {
+      "id": "P190",
+      "category": "english_prompts",
+      "prompt": "Optimize for lowest carbon footprint",
+      "language": "en",
+      "expected": {
+        "has_any_mode": true
+      }
+    },
+    {
+      "id": "P191",
+      "category": "time_window_single",
+      "prompt": "未来45分钟",
+      "language": "zh",
+      "expected": {
+        "horizon_minutes_max": 60
+      }
+    },
+    {
+      "id": "P192",
+      "category": "time_window_single",
+      "prompt": "Next 45 minutes",
+      "language": "en",
+      "expected": {
+        "horizon_minutes_max": 60
+      }
+    },
+    {
+      "id": "P193",
+      "category": "time_window_single",
+      "prompt": "未来3小时15分钟的策略",
+      "language": "zh",
+      "expected": {
+        "horizon_minutes_max": 220
+      }
+    },
+    {
+      "id": "P194",
+      "category": "time_window_single",
+      "prompt": "Optimize for the next 3 hours and 15 minutes",
+      "language": "en",
+      "expected": {
+        "horizon_minutes_max": 220
+      }
+    },
+    {
+      "id": "P195",
+      "category": "soc_constraint_target",
+      "prompt": "SOC保持在10%到90%之间运行",
+      "language": "zh",
+      "expected": {
+        "has_constraint_soc_window": true
+      }
+    },
+    {
+      "id": "P196",
+      "category": "soc_constraint_target",
+      "prompt": "Operate between 15% and 85% SOC for best battery life",
+      "language": "en",
+      "expected": {
+        "has_constraint_soc_window": true
+      }
+    },
+    {
+      "id": "P197",
+      "category": "basic_mode_profit",
+      "prompt": "现在电价最贵的时候，全力放电",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P198",
+      "category": "basic_mode_profit",
+      "prompt": "Price is highest now — discharge at full power",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P199",
+      "category": "basic_mode_lifetime",
+      "prompt": "不要深度放电，怕伤电池",
+      "language": "zh",
+      "expected": {
+        "mode": "lifetime"
+      }
+    },
+    {
+      "id": "P200",
+      "category": "basic_mode_lifetime",
+      "prompt": "Avoid deep discharge to protect the battery",
+      "language": "en",
+      "expected": {
+        "mode": "lifetime"
+      }
+    },
+    {
+      "id": "P201",
+      "category": "power_grid_constraint",
+      "prompt": "变压器容量250kW，别超了",
+      "language": "zh",
+      "expected": {
+        "grid_import_cap_kw": 250.0
+      }
+    },
+    {
+      "id": "P202",
+      "category": "power_grid_constraint",
+      "prompt": "买电功率上限150kW，卖电功率上限60kW",
+      "language": "zh",
+      "expected": {
+        "grid_import_cap_kw": 150.0,
+        "grid_export_cap_kw": 60.0
+      }
+    },
+    {
+      "id": "P203",
+      "category": "time_window_edge",
+      "prompt": "半夜12点之后开始充电",
+      "language": "zh",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P204",
+      "category": "time_window_edge",
+      "prompt": "Start charging after midnight",
+      "language": "en",
+      "expected": {
+        "has_control_window": true
+      }
+    },
+    {
+      "id": "P205",
+      "category": "mixed_complex",
+      "prompt": "平时：收益最大化；周二周三晚上21:00-24:00 SOC ≥ 70%；每天12:00-14:00禁止反送电",
+      "language": "zh",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P206",
+      "category": "mixed_complex",
+      "prompt": "Default profit mode; Tue/Wed 21:00-24:00 SOC >= 70%; daily 12:00-14:00 zero export",
+      "language": "en",
+      "expected": {
+        "mode": "profit"
+      }
+    },
+    {
+      "id": "P207",
+      "category": "soc_constraint_target",
+      "prompt": "Terminal SOC: 0.75",
+      "language": "en",
+      "expected": {
+        "target_terminal_soc": 0.75,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P208",
+      "category": "soc_constraint_target",
+      "prompt": "Soc target = 55%",
+      "language": "en",
+      "expected": {
+        "target_terminal_soc": 0.55,
+        "soc_tolerance": 0.01
+      }
+    },
+    {
+      "id": "P209",
+      "category": "battery_preference",
+      "prompt": "备用电量至少25%",
+      "language": "zh",
+      "expected": {
+        "reserve_minimum_pct": 25.0
+      }
+    },
+    {
+      "id": "P210",
+      "category": "battery_preference",
+      "prompt": "Keep at least 15% reserve for emergency",
+      "language": "en",
+      "expected": {
+        "reserve_minimum_pct": 15.0
+      }
+    }
+  ]
+}

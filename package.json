@@ -1,0 +1,16 @@
+{
+  "name": "mpc-agent-node-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Experimental Node MCP/runtime wrapper for the MPC Strategy Agent. Production uses the Python Agent.",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:api": "node src/server.js",
+    "start:mcp": "node src/mcp/server.js",
+    "check": "node --check src/server.js && node --check src/mcp/server.js && node --check src/energy/tools/createMpcAgentTools.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "profile_id": "state_high_price_healthy_soc_no_pv",
+  "display_name": "状态A-高电价-健康SOC-无PV: 激进套利放电",
+  "trigger": {"price": "high", "soc": "healthy", "pv": "none_or_weak"},
+  "weights": {
+    "w_energy": 10,
+    "w_degradation": "nonlinear_f(soc_dod)",
+    "w_terminal_soc": 2,
+    "w_smooth": 2
+  },
+  "constraints": {
+    "battery_action": "full_discharge",
+    "max_discharge_policy": "pcs_rated",
+    "min_soc_hard_limit_pct": 15
+  }
+}

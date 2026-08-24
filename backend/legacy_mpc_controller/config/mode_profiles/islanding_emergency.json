@@ -1,0 +1,20 @@
+{
+  "profile_id": "islanding_emergency",
+  "display_name": "孤岛运行与黑启动 — 极端微网应急",
+  "description": "大电网断电故障，厂区微网自稳。负荷预测悲观化修正，保障关键负荷。grid_import=0kW, grid_export=0kW — 物理硬约束。",
+  "weights": {
+    "w_energy": 0,
+    "w_stability": 1000,
+    "w_degradation": 0,
+    "w_terminal_soc": 0,
+    "w_smooth": 0
+  },
+  "constraints": {
+    "grid_import_cap_policy": "zero",
+    "grid_export_allowed": false,
+    "allow_charge_from_grid": false,
+    "islanding_mode": true,
+    "min_reserve_soc_pct": 15,
+    "load_shed_allowed": true
+  }
+}

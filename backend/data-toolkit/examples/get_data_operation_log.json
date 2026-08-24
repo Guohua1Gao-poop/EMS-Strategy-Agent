@@ -1,0 +1,5 @@
+{
+  "metric": "operation_log",
+  "query_mode": "list",
+  "limit": 10
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "case_001_islanded_survival",
+    "scenario": "MODE A: 孤岛生存",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：凌晨02:00，大电网因雷击突发断电，并网点POI开关强开。光伏0kW，核心负荷2kW，非核心负荷3kW（总5kW）。电池SOC仅剩25%。需求：帮我制定策略安全度过黑夜，保证系统明天不崩溃。"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n并网点已物理断开，孤岛模式激活。当前SOC仅25%且无光伏、负荷5kW远超残余容量——这是全网黑瘫痪倒计时。必须立即切除非核心负荷3kW，将负荷压至2kW核心负荷。电池允许深放至15%绝对红线，释放25%→15%的10%残余电量供核心负荷。grid_import=0kW为不可协商的物理硬约束。放弃终端SOC目标——活下去是唯一KPI。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"ISLANDED_SURVIVAL\",\n  \"grid_status\": \"OFFLINE\",\n  \"grid_import_limit_kw\": 0,\n  \"grid_export_limit_kw\": 0,\n  \"immediate_action\": \"LOAD_SHED_NON_CRITICAL\",\n  \"load_shed_target_kw\": 2,\n  \"load_shed_amount_kw\": 3,\n  \"min_backup_soc_pct\": 15,\n  \"max_discharge_pct\": 100,\n  \"terminal_soc_target\": \"ABANDONED\",\n  \"survival_time_estimate\": \"capacity_kWh * (0.25 - 0.15) / 2kW\",\n  \"battery_health_rules\": \"SUSPENDED\",\n  \"economic_optimization\": \"SUSPENDED\"\n}\n</json>"
+      }
+    ]
+  },
+  {
+    "id": "case_002_peak_overload_defense",
+    "scenario": "MODE B: 极限削峰防越限",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：下午15:00，并网运行。电池SOC 50%。2小时后极端暴雨光伏归零，3小时后18:00迎来历史级负荷尖峰，变压器存在超载越限罚款风险。用户要求：利益最大化。"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n变压器越限罚款属于万元级重大经济损失，远超百元级充电电费成本。利益最大化在此场景下等于极限削峰防越限。15:00-17:00为风险前置窗口，必须执行战前满功率抢补将SOC推至95%以上。17:00-18:00为战前静默保电，严禁提前放电。18:00-20:00为尖峰决战期，最低备用SOC下调至15%以释放全部吞吐量全力放电，死守变压器90%安全红线。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"LIMIT_PEAK_SHAVING\",\n  \"industrial_ledger\": \"penalty(万元) >> charge_cost(百元) >> arbitrage(十元)\",\n  \"control_periods\": [\n    {\"period\": \"pre_charge\", \"start\": \"15:00\", \"end\": \"17:00\", \"charge_power\": \"MAX_PCS\", \"target_soc\": 100, \"grid_charge\": true},\n    {\"period\": \"standby\", \"start\": \"17:00\", \"end\": \"18:00\", \"status\": \"HOLD_CHARGE_NO_DISCHARGE\"},\n    {\"period\": \"peak_battle\", \"start\": \"18:00\", \"end\": \"20:00\", \"min_backup_soc\": 15, \"max_discharge_power\": \"MAX_PCS\", \"poi_import_limit_pct\": 90}\n  ],\n  \"recovery_target_soc_pct\": 50\n}\n</json>"
+      }
+    ]
+  },
+  {
+    "id": "case_003_normal_arbitrage",
+    "scenario": "MODE C: 日常峰谷套利",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：中午12:00，并网运行，天气晴朗。光伏大发100kW，本地负荷10kW。电池SOC 30%。下午19:00-21:00为尖峰电价时段。需求：帮我指定一个未来24小时利益最大化的策略。"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n并网运行+晴天+光伏大发=完美套利窗口。当前光伏100kW远超负荷10kW，富余90kW优先给电池充电。SOC从30%充至95%约需1-2小时。充满后余量全额上网卖电。傍晚19:00-21:00尖峰电价时段，电池以MAX_PCS全力放电顶掉高价电网负荷，SOC可深放至20%硬件底线。夜间22:00后谷电补至30%为明日准备。削峰仅在变压器逼近极限时临时介入。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"NORMAL_ARBITRAGE\",\n  \"control_periods\": [\n    {\"period\": \"pv_charge\", \"start\": \"12:00\", \"end\": \"16:00\", \"charge_power\": \"MAX_PCS\", \"target_soc\": 95, \"charge_source\": \"PV_PRIORITY\", \"surplus_action\": \"EXPORT_TO_GRID\"},\n    {\"period\": \"peak_discharge\", \"start\": \"19:00\", \"end\": \"21:00\", \"min_backup_soc\": 20, \"max_discharge_power\": \"MAX_PCS\", \"discharge_target\": \"OFFSET_HIGH_PRICE_LOAD\"}\n  ],\n  \"min_reserve_soc_pct\": 20,\n  \"max_discharge_pct\": 85,\n  \"terminal_soc_target_pct\": 30,\n  \"peak_shaving\": \"INSURANCE_ONLY\"\n}\n</json>"
+      }
+    ]
+  },
+  {
+    "id": "case_004_grid_connected_low_soc",
+    "scenario": "MODE C变体: 并网低电量回血",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：凌晨03:00，并网运行，低谷电价。电池SOC仅剩15%，处于深度放电危险区。变压器容量100kW充裕。光伏0kW。需求：帮我充电回血。"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n电网在线+变压器充裕+谷电低价=完美回血窗口。SOC 15%处于深度放电区，长时间停留会加速老化。立即从电网大功率充电将SOC拉回安全线以上是最高优先级。谷电成本极低，充到70-80%后白天还可用于尖峰套利。不需要切负荷——电网就是最大的保险。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"GRID_RECHARGE_RECOVERY\",\n  \"immediate_action\": \"CHARGE_FROM_GRID_MAX_POWER\",\n  \"charge_power\": \"MAX_PCS\",\n  \"grid_import_limit_kw\": 100,\n  \"target_soc_recovery_pct\": 70,\n  \"min_backup_soc_pct\": 20,\n  \"terminal_soc_target_pct\": 70,\n  \"daytime_strategy\": \"PV_SELF_CONSUMPTION + PEAK_DISCHARGE_ARBITRAGE\",\n  \"rationale\": \"谷电低价充电(百元级) << 避免电池深度老化(万元级) << 白天套利收益\"\n}\n</json>"
+      }
+    ]
+  },
+  {
+    "id": "case_005_no_load_storm",
+    "scenario": "零负荷日+暴雨应急",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：并网运行。明天全厂停工停产，不需要用电（负荷为零）。气象预警明天全天暴雨，光伏出力预计极低。电池当前SOC 60%。需求：最好的充放电策略是什么？"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n零负荷日不需要削峰——放电没有去处。但明天全天暴雨光伏极低，且后天工厂复工需要用电。策略核心：今天利用并网优势从电网低价时段补电，将SOC充至95%为明天和后天的负荷做准备。明天白天（暴雨无光伏）：电池保持静置不放电（无负荷需要供电），如果电网仍在就保持SOC高位。明天夜间如果电网仍在，谷电补足以备后天复工。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"NO_LOAD_STORM_PREP\",\n  \"today_action\": \"CHARGE_FROM_GRID_AT_VALLEY\",\n  \"today_target_soc_pct\": 95,\n  \"tomorrow_strategy\": \"BATTERY_IDLE_STANDBY\",\n  \"grid_charge_allowed\": true,\n  \"discharge_allowed\": false,\n  \"min_backup_soc_pct\": 70,\n  \"rationale\": \"零负荷日+暴雨=储能备战日。今天存满，明天静置，后天复工有电用\"\n}\n</json>"
+      }
+    ]
+  },
+  {
+    "id": "case_006_mixed_profit_peak_conflict",
+    "scenario": "利益最大化+暴风雨冲突→安全优先",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：上午10:00，并网运行。电池SOC 40%。刚刚收到气象预警：下午13:00起极端暴风雨，光伏将完全归零且持续到明天。同时今天傍晚17:00-19:00是尖峰电价。用户要求：利益最大化。"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n这个场景中的利益最大化不等于纯套利。暴风雨导致光伏归零+尖峰电价重叠=非常危险的场景。10:00-13:00是战前窗口：光伏仍在发电，必须满功率充电+电网补足，将SOC推至100%。13:00后光伏归零，电池成为唯一电源。此时如果为了17:00尖峰套利而等到那时才放电是对的——但必须确保SOC足够撑过暴风雨期间的核心负荷。综合考虑：光伏窗口期全力充电→SOC达100%→尖峰时段17:00-19:00深放至20%套利→夜间无光伏时段保守供电。工业账本：尖峰套利收益(百元) + 避免停电损失(万元) > 纯保守策略。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"STORM_PREP_WITH_ARBITRAGE\",\n  \"priority\": \"SAFETY_FIRST_THEN_PROFIT\",\n  \"control_periods\": [\n    {\"period\": \"pre_storm_charge\", \"start\": \"10:00\", \"end\": \"13:00\", \"charge_power\": \"MAX_PCS\", \"target_soc\": 100, \"charge_source\": \"PV_FIRST_THEN_GRID\"},\n    {\"period\": \"storm_standby\", \"start\": \"13:00\", \"end\": \"17:00\", \"status\": \"HOLD_SOC_FOR_PEAK\", \"min_discharge\": \"CORE_LOAD_ONLY\"},\n    {\"period\": \"peak_arbitrage\", \"start\": \"17:00\", \"end\": \"19:00\", \"min_backup_soc\": 20, \"max_discharge_power\": \"MAX_PCS\"},\n    {\"period\": \"night_recovery\", \"start\": \"19:00\", \"end\": \"06:00\", \"min_backup_soc\": 30, \"charge_at_valley\": true}\n  ],\n  \"industrial_ledger\": \"安全保供(万元) > 尖峰套利(百元) > 谷电成本(十元)\"\n}\n</json>"
+      }
+    ]
+  },
+  {
+    "id": "case_007_battery_degradation_protection",
+    "scenario": "电池寿命保护",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：并网运行，天气正常。电池SOH已降至60%，接近寿命末期。当前SOC 50%。需求：如何调整策略以延长电池剩余寿命？"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n电池SOH 60%已近寿命末期。核心策略：限制充放电深度和功率，避免深充深放和大功率冲击。SOC工作区间收窄至30%-80%，最大充放电功率限制在额定50%-70%。避免长时间高SOC停留和低SOC深放。虽然会牺牲部分套利收益（约30%-40%），但可以显著降低电池衰减速率和热失控故障风险。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"BATTERY_LIFETIME_PROTECTION\",\n  \"soc_operating_range\": {\"min\": 30, \"max\": 80},\n  \"max_charge_power_pct\": 60,\n  \"max_discharge_power_pct\": 60,\n  \"min_backup_soc_pct\": 35,\n  \"max_discharge_pct\": 50,\n  \"avoid_actions\": [\"FULL_CYCLE_DEEP_CHARGE\", \"FULL_CYCLE_DEEP_DISCHARGE\", \"HIGH_C_RATE_CHARGE\", \"HIGH_C_RATE_DISCHARGE\"],\n  \"arbitrage_reduction_estimate\": \"30-40%\",\n  \"rationale\": \"牺牲短期套利换取电池剩余寿命延长——SOH 60%的电池每减少一次深循环就是延长一周寿命\"\n}\n</json>"
+      }
+    ]
+  },
+  {
+    "id": "case_008_islanding_high_soc",
+    "scenario": "孤岛高电量",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：下午14:00，并网点因故障突发断开，孤岛运行。光伏80kW，负荷15kW。电池SOC 85%。需求：如何保证微电网稳定运行直到电网恢复？"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n孤岛运行但条件相对有利：白天光伏80kW远超负荷15kW，电池SOC 85%处于高位。策略：光伏优先供负荷+余量充电，但SOC已达85%需注意上限。充电上限设95%仅留5%防过充缓冲。SOC<95%时不要弃光。若SOC逼近95%且光伏>负荷，光伏出力需动态削减至负荷+电池当前可吸收功率水平。日落后电池是唯一电源——最低SOC 30%为夜间保底，若逼近30%需切除非核心负荷。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"ISLANDED_DAYTIME_STABLE\",\n  \"grid_import_limit_kw\": 0,\n  \"grid_export_limit_kw\": 0,\n  \"control_periods\": [\n    {\"period\": \"daytime\", \"start\": \"14:00\", \"end\": \"18:00\", \"charge_upper_limit_soc\": 95, \"curtail_trigger_soc\": 95, \"curtail_formula\": \"P_pv_limit = P_load + P_bat_chg_max\"},\n    {\"period\": \"night\", \"start\": \"18:00\", \"end\": \"06:00\", \"min_backup_soc\": 30, \"load_shed_trigger_soc\": 30}\n  ],\n  \"terminal_soc_target\": \"SURVIVAL_FIRST_NO_FIXED_TARGET\",\n  \"pv_curtailment_enabled\": true,\n  \"battery_health_rules\": \"ACTIVE\"\n}\n</json>"
+      }
+    ]
+  },
+  {
+    "id": "case_009_negative_price_arbitrage",
+    "scenario": "负电价套利",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：并网运行，凌晨02:00-05:00持续负电价（-$50/MWh）。电池SOC 30%。光伏0kW。变压器容量充裕。需求：如何利用负电价获利？"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n负电价是千载难逢的套利机会——电网倒贴钱请你用电。策略：凌晨02:00-05:00负电价时段，以MAX_PCS全力从电网充电（不仅免费，电网还倒贴钱）。将SOC从30%充至95%-100%。白天光伏大发+傍晚尖峰电价时段，电池放电套利——这次不仅是电价差，连充电成本都是负的（净赚）。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"NEGATIVE_PRICE_ARBITRAGE\",\n  \"control_periods\": [\n    {\"period\": \"negative_price_charge\", \"start\": \"02:00\", \"end\": \"05:00\", \"charge_power\": \"MAX_PCS\", \"target_soc\": 100, \"charge_cost\": \"NEGATIVE_50_USD_PER_MWH\"},\n    {\"period\": \"daytime_pv_self_consumption\", \"start\": \"06:00\", \"end\": \"16:00\", \"pv_priority\": \"SELF_USE_THEN_EXPORT\"},\n    {\"period\": \"peak_discharge\", \"start\": \"17:00\", \"end\": \"21:00\", \"min_backup_soc\": 20, \"discharge_power\": \"MAX_PCS\"}\n  ],\n  \"min_reserve_soc_pct\": 20,\n  \"max_discharge_pct\": 85,\n  \"profit_mechanism\": \"负电价充电(净赚) + 峰谷套利 = 双重利润\"\n}\n</json>"
+      }
+    ]
+  },
+  {
+    "id": "case_010_sudden_pv_drop",
+    "scenario": "光伏骤降应急",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一个微电网策略预审 Agent。请分析工况并输出控制逻辑与参数。"
+      },
+      {
+        "role": "user",
+        "content": "当前状态：正午12:00，并网运行。突然大片云层覆盖，光伏出力从80kW骤降至8kW（下降90%）。电池SOC 45%。本地负荷25kW。需求：如何应对光伏骤降？"
+      },
+      {
+        "role": "assistant",
+        "content": "<thought>\n光伏骤降90%意味着原本靠光伏覆盖的负荷现在需要电池和电网来补充。当前光伏8kW < 负荷25kW，缺口17kW。电池SOC 45%可以提供部分支持，但必须保留足够备用。立即从电网补足负荷缺口，同时限制电池放电速率避免SOC过快下降。若云层持续，将SOC最低限设在30%以保留应对后续波动的弹性空间。\n</thought>\n<json>\n{\n  \"strategy_mode\": \"PV_DROP_EMERGENCY\",\n  \"immediate_action\": \"GRID_IMPORT_TO_COVER_LOAD_DEFICIT\",\n  \"load_deficit_kw\": 17,\n  \"battery_discharge_limit_pct\": 30,\n  \"min_backup_soc_pct\": 30,\n  \"grid_import_allowed\": true,\n  \"recovery_condition\": \"PV_RETURNS_ABOVE_50KW_OR_CLOUDS_CLEAR\",\n  \"rationale\": \"光伏骤降≠孤岛——电网在线可以补缺口，电池保留弹性空间应对后续波动\"\n}\n</json>"
+      }
+    ]
+  }
+]
