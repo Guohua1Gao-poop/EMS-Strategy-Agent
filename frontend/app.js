@@ -2427,7 +2427,7 @@ function normalizeReviewCard(card = {}) {
   Object.entries(rawConfig).forEach(([key, value]) => {
     if (allowed.has(key) && value !== null && value !== undefined) config[key] = value;
   });
-  if (type === "time_slot") normalizeReviewTimeSlotConfig(config, rawConfig);
+  if (type === "time_slot" || type === "reserve_soc") normalizeReviewTimeSlotConfig(config, rawConfig);
   return {
     id: String(card.id || `${type}-${Math.random().toString(16).slice(2)}`),
     type,
@@ -2482,6 +2482,7 @@ function reviewCardAllowedFields(type) {
     mode: ["optimization_mode", "secondary_focus", "grid_export_cap_kw", "reserve_minimum_pct", "maximum_discharge_pct"],
     global_target: ["global_power_control_target", "global_target_power_kw"],
     time_slot: ["days", "start", "end", "operation", "allow_grid_charging", "max_power_kw", "control_target", "target_power_kw", "soc_limit_pct"],
+    reserve_soc: ["days", "start", "end", "soc_min_pct"],
     debug_mode: ["operation", "phase_a_power_kw", "phase_b_power_kw", "phase_c_power_kw"],
   };
   return new Set(fieldsByType[type] || fieldsByType.time_slot);
@@ -2527,13 +2528,13 @@ function sortReviewCardsForTimeline(cards = []) {
   cards.forEach((card, index) => {
     const groupKey = reviewCardGroupKey(card, index);
     if (!groupOrder.has(groupKey)) groupOrder.set(groupKey, groupOrder.size);
-    if (card.type !== "time_slot") return;
+    if (card.type !== "time_slot" && card.type !== "reserve_soc") return;
     const order = reviewCardTimeOrder(card);
     if (order === undefined) return;
     groupFirstTime.set(groupKey, Math.min(groupFirstTime.get(groupKey) ?? order, order));
   });
 
-  const typeOrder = { mode: 0, global_target: 1, debug_mode: 1, time_slot: 2 };
+  const typeOrder = { mode: 0, global_target: 1, debug_mode: 1, reserve_soc: 2, time_slot: 3 };
   return cards
     .map((card, index) => ({ card, index }))
     .sort((left, right) => {
@@ -2563,7 +2564,7 @@ function reviewCardGroupKey(card = {}, index = 0) {
 }
 
 function reviewCardTimeOrder(card = {}) {
-  if (card.type !== "time_slot") return undefined;
+  if (card.type !== "time_slot" && card.type !== "reserve_soc") return undefined;
   const starts = reviewCardSlotRanges(card).map(([start]) => start);
   return starts.length ? Math.min(...starts) : undefined;
 }
@@ -2638,11 +2639,13 @@ function reviewCardTitle(type, language = proposalLanguage()) {
   if (isChineseLanguage(language)) {
     if (type === "mode") return "优化模式";
     if (type === "global_target") return "功率控制目标";
+    if (type === "reserve_soc") return "SOC 保持窗口";
     if (type === "debug_mode") return "Debug Mode 配置";
     return "时间段";
   }
   if (type === "mode") return "Optimization Mode";
   if (type === "global_target") return "Power control target";
+  if (type === "reserve_soc") return "SOC Reserve Window";
   if (type === "debug_mode") return "Debug Mode Configuration";
   return "Time Slot";
 }
@@ -2690,6 +2693,24 @@ function fallbackReviewCards(strategy = {}) {
         global_target_power_kw: strategy.global_target_power_kw ?? strategy.grid_import_cap_kw,
       },
       reason: "This global target applies to all self-consumption time slots.",
+    });
+  }
+  const reserveDays = normalizeDays(strategy.control_window?.days || []);
+  if (Array.isArray(strategy.reserve_soc_windows)) {
+    strategy.reserve_soc_windows.forEach((window, index) => {
+      if (!window || typeof window !== "object") return;
+      cards.push({
+        id: `reserve-soc-${index + 1}`,
+        type: "reserve_soc",
+        title: "SOC Reserve Window",
+        config: {
+          days: normalizeDays(window.days || reserveDays),
+          start: window.start,
+          end: window.end,
+          soc_min_pct: pctLikeValue(window.soc_min_pct ?? window.soc_min),
+        },
+        reason: "The confirmed objective requires this SOC reserve window.",
+      });
     });
   }
   normalizeStrategyTimeSlots(strategy.time_slots, strategy).forEach((slot, index) => {
@@ -2893,6 +2914,7 @@ function localizeReviewCardTitle(title, type, language = proposalLanguage()) {
   if (/Time Slot\s+\d+/i.test(text)) return text.replace(/Time Slot/i, "时间段");
   if (text === "Optimization Mode") return "优化模式";
   if (text === "Power control target") return "功率控制目标";
+  if (text === "SOC Reserve Window") return "SOC 保持窗口";
   if (text === "Debug Mode Configuration") return "Debug Mode 配置";
   return title || reviewCardTitle(type, language);
 }
@@ -2910,6 +2932,7 @@ function localizeReviewText(text, language = proposalLanguage()) {
     "All self-consumption slots will use this single page-level power target.": "所有自发自用时间段都会使用这个页面级功率目标。",
     "Discharge in this window to reduce forecast import peaks while respecting the SOC limit.": "在该窗口放电以降低预测购电峰值，同时遵守 SOC 限制。",
     "Charge before the peak window so the battery has usable energy for peak shaving.": "在峰值窗口前充电，为后续削峰保留可用电量。",
+    "The confirmed objective requires this SOC reserve window.": "已确认目标要求保留这个 SOC 窗口。",
     "Use forecast high-import windows and MPC discharge tendency to reduce peak demand.": "利用预测高购电窗口和 MPC 放电趋势降低峰值需求。",
     "Keep self-consumption active in this window and limit grid charging according to the page control.": "在该窗口启用自发自用控制，并按页面设置限制电网充电。",
     "Use forecast PV surplus windows to improve local energy consumption before export.": "利用预测 PV 富余窗口提升本地消纳，减少直接上网。",
@@ -2943,11 +2966,13 @@ function reviewCardBadge(type, language = proposalLanguage()) {
   if (isChineseLanguage(language)) {
     if (type === "mode") return "模式";
     if (type === "global_target") return "全局";
+    if (type === "reserve_soc") return "SOC";
     if (type === "debug_mode") return "调试";
     return "时间段";
   }
   if (type === "mode") return "Mode";
   if (type === "global_target") return "Global";
+  if (type === "reserve_soc") return "SOC";
   if (type === "debug_mode") return "Debug";
   return "Time slot";
 }
@@ -2955,6 +2980,7 @@ function reviewCardBadge(type, language = proposalLanguage()) {
 function reviewCardFieldOrder(type) {
   if (type === "mode") return ["optimization_mode", "secondary_focus", "grid_export_cap_kw", "reserve_minimum_pct", "maximum_discharge_pct"];
   if (type === "global_target") return ["global_power_control_target", "global_target_power_kw"];
+  if (type === "reserve_soc") return ["days", "start", "end", "soc_min_pct"];
   if (type === "debug_mode") return ["operation", "phase_a_power_kw", "phase_b_power_kw", "phase_c_power_kw"];
   return ["days", "start", "end", "operation", "allow_grid_charging", "max_power_kw", "control_target", "target_power_kw", "soc_limit_pct"];
 }
@@ -2988,6 +3014,7 @@ function reviewFieldLabel(field, type, language = proposalLanguage()) {
         control_target: "功率控制目标",
         target_power_kw: "目标功率",
         soc_limit_pct: "SOC 限制",
+        soc_min_pct: "SOC 下限",
         phase_a_power_kw: "A 相功率",
         phase_b_power_kw: "B 相功率",
         phase_c_power_kw: "C 相功率",
@@ -3009,6 +3036,7 @@ function reviewFieldLabel(field, type, language = proposalLanguage()) {
     control_target: "Power control target",
     target_power_kw: "Target Power",
     soc_limit_pct: "SOC Limit",
+    soc_min_pct: "SOC minimum",
     phase_a_power_kw: "Phase A Power",
     phase_b_power_kw: "Phase B Power",
     phase_c_power_kw: "Phase C Power",

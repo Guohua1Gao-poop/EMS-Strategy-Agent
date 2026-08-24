@@ -686,6 +686,7 @@ class ProposalService:
     def _strategy_from_config(config: dict[str, Any]) -> dict[str, Any]:
         if not config:
             return {}
+        reserve_soc_windows = ProposalService._normalize_reserve_soc_windows(config.get("reserve_soc_windows"))
         return {
             "mode": config.get("mode"),
             "grid_import_cap_kw": config.get("p_grid_buy_max_kw"),
@@ -703,6 +704,7 @@ class ProposalService:
             "target_terminal_soc": config.get("target_terminal_soc"),
             "terminal_soc_hard_min_ratio": config.get("terminal_soc_hard_min_ratio"),
             "control_window": config.get("control_window"),
+            "reserve_soc_windows": reserve_soc_windows or None,
         }
 
     @classmethod
@@ -716,6 +718,9 @@ class ProposalService:
         strategy = dict(proposed_strategy)
         strategy["mode"] = mode
         strategy["secondary_focus"] = strategy.get("secondary_focus") or cls._secondary_focus(confirmed_intent, strategy)
+        reserve_soc_windows = cls._reserve_soc_windows(strategy, confirmed_intent, page_form_state)
+        if reserve_soc_windows:
+            strategy["reserve_soc_windows"] = reserve_soc_windows
 
         if mode == "debug":
             debug_config = cls._debug_config_from_state(confirmed_intent, page_form_state)
@@ -909,6 +914,8 @@ class ProposalService:
             )
             return cls._sanitize_review_cards(cards)
 
+        cards.extend(cls._reserve_soc_review_cards(strategy, confirmed_intent, page_form_state, language))
+
         slots = strategy.get("time_slots") if isinstance(strategy.get("time_slots"), list) else []
         if mode == "balanced":
             cards.append(
@@ -969,6 +976,45 @@ class ProposalService:
                 }
             )
         return cls._sanitize_review_cards(cards)
+
+    @classmethod
+    def _reserve_soc_review_cards(
+        cls,
+        strategy: dict[str, Any],
+        confirmed_intent: dict[str, Any],
+        page_form_state: dict[str, Any],
+        language: str,
+    ) -> list[dict[str, Any]]:
+        windows = cls._reserve_soc_windows(strategy, confirmed_intent, page_form_state)
+        if not windows:
+            return []
+        zh = is_chinese(language)
+        cards: list[dict[str, Any]] = []
+        for index, window in enumerate(windows):
+            cards.append(
+                {
+                    "id": f"reserve-soc-{index + 1}",
+                    "type": "reserve_soc",
+                    "title": "SOC Reserve Window",
+                    "config": {
+                        "days": window.get("days"),
+                        "start": window.get("start"),
+                        "end": window.get("end"),
+                        "soc_min_pct": window.get("soc_min_pct"),
+                    },
+                    "reason": (
+                        "用户明确要求该时间段保持 SOC 不低于该值，因此它作为硬约束进入 MPC。"
+                        if zh
+                        else "The user explicitly requested this SOC floor in the window, so MPC treats it as a hard reserve constraint."
+                    ),
+                    "expected_effect": (
+                        "审核时会单独保留该 SOC 窗口，避免被全天默认时段覆盖。"
+                        if zh
+                        else "Approval keeps this SOC window separate so it is not hidden by the default all-day slot."
+                    ),
+                }
+            )
+        return cards
 
     @staticmethod
     def _is_debug_strategy(confirmed_intent: Any, page_form_state: Any) -> bool:
@@ -1122,6 +1168,62 @@ class ProposalService:
             "end": str(raw.get("end") or "23:59")[:5],
             "days": normalized_days or ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
         }
+
+    @classmethod
+    def _reserve_soc_windows(
+        cls,
+        strategy: dict[str, Any],
+        confirmed_intent: dict[str, Any],
+        page_form_state: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        fallback_days = cls._control_window(strategy, confirmed_intent, page_form_state).get("days")
+        for source in (strategy, confirmed_intent, page_form_state):
+            if not isinstance(source, dict):
+                continue
+            windows = cls._normalize_reserve_soc_windows(source.get("reserve_soc_windows"), fallback_days=fallback_days)
+            if windows:
+                return windows
+        return []
+
+    @classmethod
+    def _normalize_reserve_soc_windows(
+        cls,
+        windows: Any,
+        fallback_days: Any = None,
+    ) -> list[dict[str, Any]]:
+        if not isinstance(windows, list):
+            return []
+        normalized: list[dict[str, Any]] = []
+        for window in windows:
+            if not isinstance(window, dict):
+                continue
+            soc_min_pct = cls._float_or_none(
+                window.get("soc_min_pct")
+                if window.get("soc_min_pct") is not None
+                else window.get("soc_min")
+                if window.get("soc_min") is not None
+                else window.get("soc")
+            )
+            if soc_min_pct is None:
+                continue
+            if 0 <= soc_min_pct <= 1:
+                soc_min_pct *= 100.0
+            start = str(window.get("start") or "00:00")[:5]
+            end = str(window.get("end") or "23:59")[:5]
+            if time_to_minutes(start) is None:
+                start = "00:00"
+            if time_to_minutes(end) is None:
+                end = "23:59"
+            days = cls._normalize_days(window.get("days")) or cls._normalize_days(fallback_days)
+            clean = {
+                "start": start,
+                "end": end,
+                "soc_min_pct": round(max(0.0, min(100.0, soc_min_pct)), 6),
+            }
+            if days:
+                clean["days"] = days
+            normalized.append(clean)
+        return normalized
 
     @staticmethod
     def _normalize_days(days: Any) -> list[str]:
@@ -1290,6 +1392,7 @@ class ProposalService:
                 "target_power_kw",
                 "soc_limit_pct",
             },
+            "reserve_soc": {"days", "start", "end", "soc_min_pct"},
             "debug_mode": {"operation", "phase_a_power_kw", "phase_b_power_kw", "phase_c_power_kw"},
         }
         sanitized = []
@@ -1298,7 +1401,7 @@ class ProposalService:
             config = card.get("config") if isinstance(card.get("config"), dict) else {}
             keys = allowed_keys.get(card_type, set())
             clean_config = {key: value for key, value in config.items() if key in keys and value is not None}
-            if card_type == "time_slot":
+            if card_type in {"time_slot", "reserve_soc"}:
                 original_start = clean_config.get("start")
                 original_end = clean_config.get("end")
                 clean_config = ProposalService._normalize_time_slot_config(clean_config, config)
@@ -1320,7 +1423,7 @@ class ProposalService:
                 }
                 and value is not None
             }
-            if card_type == "time_slot":
+            if card_type in {"time_slot", "reserve_soc"}:
                 for field in ("reason", "forecast_basis", "expected_effect"):
                     clean_card[field] = normalize_time_references(
                         clean_card.get(field),
@@ -1384,7 +1487,7 @@ class ProposalService:
         for index, card in enumerate(cards):
             group_key = ProposalService._review_card_group_key(card, index)
             group_order.setdefault(group_key, len(group_order))
-            if str(card.get("type") or "") == "time_slot":
+            if str(card.get("type") or "") in {"time_slot", "reserve_soc"}:
                 order = ProposalService._review_card_time_order(card)
                 if order is not None:
                     group_first_time[group_key] = min(group_first_time.get(group_key, order), order)
@@ -1392,7 +1495,7 @@ class ProposalService:
         def sort_key(item: tuple[int, dict[str, Any]]) -> tuple[int, int, int, int, int]:
             index, card = item
             group_key = ProposalService._review_card_group_key(card, index)
-            type_order = {"mode": 0, "global_target": 1, "debug_mode": 1, "time_slot": 2}.get(str(card.get("type") or ""), 9)
+            type_order = {"mode": 0, "global_target": 1, "debug_mode": 1, "reserve_soc": 2, "time_slot": 3}.get(str(card.get("type") or ""), 9)
             card_time = ProposalService._review_card_time_order(card)
             if card_time is not None:
                 return (
@@ -1427,7 +1530,7 @@ class ProposalService:
 
     @staticmethod
     def _review_card_time_order(card: dict[str, Any]) -> int | None:
-        if str(card.get("type") or "") != "time_slot":
+        if str(card.get("type") or "") not in {"time_slot", "reserve_soc"}:
             return None
         ranges = ProposalService._review_card_slot_ranges(card.get("config") if isinstance(card.get("config"), dict) else {})
         return min((start for start, _ in ranges), default=None)
